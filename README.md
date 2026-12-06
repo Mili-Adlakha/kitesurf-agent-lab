@@ -3,7 +3,7 @@
 Weekend experiments on an AI-agent-ready browser, using Cloudflare's open-source
 [Kitesurf](https://github.com/cloudflare/kitesurf) engine over the Chrome DevTools Protocol (CDP).
 
-A local run on 6 Dec 2026 is written up in [RESULTS.md](RESULTS.md): 8 of 15 sites loaded on a mobile viewport, the agent outline was 6.9× smaller than the shop HTML, and a WebMCP shopper checked out at ₹1,799.
+The point of this lab is Notify Me, measured for a phone browser. A cloud Kitesurf check can read a price from schema.org and spend no model tokens. Sending the Galaxy A37 buy page to a model instead would mean about 8.5 lakh tokens of HTML, or about 2,400 tokens of accessibility outline. The 6 Dec 2026 numbers are in [RESULTS.md](RESULTS.md).
 
 | # | Experiment | Question it answers |
 |---|------------|---------------------|
@@ -12,6 +12,7 @@ A local run on 6 Dec 2026 is written up in [RESULTS.md](RESULTS.md): 8 of 15 sit
 | 3 | `03-agent-snapshot.mjs` | What should an agent "see"? Accessibility outline vs HTML, with token cost |
 | 4 | `04-webmcp.mjs` | What if sites declared tools (WebMCP) so agents call them instead of scraping? |
 | 5 | `05-ask-page.mjs` | A minimal Gemini browsing agent that reads the outline and clicks/types |
+| 6 | `06-notify-cost.mjs` | What a price check costs: a JSON-LD watch versus sending HTML, text, or the outline. Run again with `CDP_WS` to compare Chrome |
 
 ## Setup (10 minutes)
 
@@ -49,6 +50,10 @@ GEMINI_API_KEY=... node 04-webmcp.mjs --ask="find running shoes under 3000 and a
 GEMINI_API_KEY=... node 05-ask-page.mjs                          # demo store, read-only
 GEMINI_API_KEY=... node 05-ask-page.mjs https://en.wikipedia.org/wiki/Noida "What is the population?"
 GEMINI_API_KEY=... node 05-ask-page.mjs <url> "<task>" --act --steps=6   # may click and type
+
+node 06-notify-cost.mjs                                # Kitesurf: jacket, Galaxy A37, demo shop
+# then the same pages on Chrome, merged into report/notify-cost.json
+CDP_WS=ws://127.0.0.1:9222/devtools/browser/<id> DEMO_HOST=127.0.0.1 node 06-notify-cost.mjs --merge
 ```
 
 Outputs land in `report/` (screenshots, outlines, compatibility report) and `.state/` (watch state).
@@ -94,6 +99,7 @@ protocol domain; on Kitesurf it uses the `WebMCP.*` domain (`enable`, `toolsAdde
 
 ```
 lib/browser.mjs      connect, viewports, navigation helpers
+lib/offer.mjs        which schema.org offer a Notify Me watch should trust
 lib/snapshot.mjs     accessibility tree → numbered outline; click/type by ref with real input events
 lib/llm.mjs          Gemini REST client (JSON replies)
 lib/demo-server.mjs  serves demo/ ; `npm run demo` to browse it yourself

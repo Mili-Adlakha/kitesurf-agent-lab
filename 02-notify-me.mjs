@@ -5,6 +5,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { args, connect, openPage, goto, sleep } from "./lib/browser.mjs";
+import { readPageFacts } from "./lib/offer.mjs";
 import { startDemoServer, demoUrl } from "./lib/demo-server.mjs";
 
 const opts = args();
@@ -26,41 +27,7 @@ await mkdir(".state", { recursive: true });
 await mkdir("report/alerts", { recursive: true });
 const state = JSON.parse(await readFile(STATE_FILE, "utf8").catch(() => "{}"));
 
-// Runs inside the page: reads price and stock the way most shops publish them.
-const READ_PAGE = () => {
-  const out = { price: null, inStock: null, source: null };
-  const flat = (o, acc = []) => {
-    if (Array.isArray(o)) o.forEach((x) => flat(x, acc));
-    else if (o && typeof o === "object") {
-      acc.push(o);
-      Object.values(o).forEach((x) => flat(x, acc));
-    }
-    return acc;
-  };
-  for (const s of document.querySelectorAll('script[type="application/ld+json"]')) {
-    try {
-      const offer = flat(JSON.parse(s.textContent)).find((o) => o.price !== undefined || o.lowPrice !== undefined);
-      if (offer) {
-        out.price = Number(String(offer.price ?? offer.lowPrice).replace(/[^\d.]/g, ""));
-        if (offer.availability) out.inStock = /InStock|LimitedAvailability|PreOrder/i.test(offer.availability);
-        out.source = "json-ld";
-        break;
-      }
-    } catch {}
-  }
-  const text = document.body?.innerText ?? "";
-  if (out.price === null) {
-    const meta = document.querySelector('meta[itemprop="price"],meta[property="product:price:amount"]');
-    const m = meta?.getAttribute("content") ?? /(?:₹|Rs\.?|INR)\s?([\d,]+(?:\.\d+)?)/.exec(text)?.[1];
-    if (m) {
-      out.price = Number(String(m).replace(/,/g, ""));
-      out.source = meta ? "meta" : "text";
-    }
-  }
-  if (out.inStock === null) out.inStock = !/out of stock|sold out|currently unavailable/i.test(text);
-  out.text = text.slice(0, 20000);
-  return out;
-};
+// Runs inside the page. See lib/offer.mjs for which offer is chosen.
 
 function evaluate(w, data) {
   const c = w.condition;
@@ -113,7 +80,7 @@ async function runOnce() {
     try {
       const nav = await goto(page, w.url);
       await sleep(1500);
-      const data = await page.evaluate(READ_PAGE);
+      const data = await page.evaluate(readPageFacts);
       const result = evaluate(w, data);
       const prev = state[w.name] ?? {};
       console.log(`  ${result.hit ? "HIT " : "—   "} ${w.name}: ${result.detail}  (${nav.ms} ms)`);

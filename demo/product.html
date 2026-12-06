@@ -27,7 +27,15 @@
     <h1>${p.name}</h1>
     <div><span class="price">${rupees(p.price)}</span><span class="mrp">${rupees(p.mrp)}</span></div>
     <p class="${p.stock ? "ok" : "oos"}">${p.stock ? "In stock" : "Out of stock"}</p>
-    <button ${p.stock ? "" : "disabled"}>Add to bag</button>`;
+    <p>
+      <button ${p.stock ? "" : "disabled"}>Add to bag</button>
+      <button type="button" id="notify">Notify me below ₹1,500</button>
+    </p>
+    <p id="notify-state"></p>`;
+  document.getElementById("notify").addEventListener("click", () => {
+    document.getElementById("notify-state").textContent =
+      "Watch armed. This tab can close. A cloud browser checks the price and only alerts if it drops below ₹1,500.";
+  });
   // Structured data, as most real shops publish it. The watcher reads this first.
   const ld = document.createElement("script");
   ld.type = "application/ld+json";

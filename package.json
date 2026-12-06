@@ -11,6 +11,7 @@
     "snapshot": "node 03-agent-snapshot.mjs",
     "webmcp": "node 04-webmcp.mjs",
     "ask": "node 05-ask-page.mjs",
+    "cost": "node 06-notify-cost.mjs",
     "demo": "node lib/demo-server.mjs"
   },
   "dependencies": { "puppeteer-core": "^24.0.0" }

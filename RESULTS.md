@@ -1,48 +1,55 @@
-# What the 6 Dec 2026 run showed
+# Notify Me, measured
 
-Kitesurf 2026.12.3, mobile viewport 412×915, local container at `ws://127.0.0.1:8787`. Fifteen sites from `sites.json`, then four agent experiments on the demo store. Scan time: 6 Dec 2026, 14:17 UTC.
+Most Kitesurf repos will time a page load. This one asks a question Samsung Internet can ship: the phone closes the tab, a cloud browser reads the offer, and the phone hears about it only when the price or the stock actually changes.
 
-## 8 of 15 sites loaded
+Measured 6 Dec 2026. Mobile viewport 412×915, one navigation each, HTTP cache disabled. Token estimates are character counts divided by 4. Kitesurf reports Chrome/145 inside Docker. The comparison browser is headless Chrome/158 on the same Mac, a different version, so the load times are a sample.
 
-| Verdict | Count | Sites |
-|---|---:|---|
-| Loaded | 8 | example, Wikipedia, Myntra, Amazon.in, Samsung, BookMyShow, Swiggy, Moneycontrol |
-| Empty | 2 | Flipkart (HTTP 200, 125 characters of text), Times of India (page engine crashed) |
-| Blocked | 4 | Ajio, Nykaa, IRCTC, NDTV (HTTP 403) |
-| Failed | 1 | MakeMyTrip (`net::ERR_CONNECTION_REFUSED`) |
+## A watch spends no model tokens
 
-Moneycontrol was the slowest page that still rendered, at 28.8 seconds. Swiggy loaded in 378 ms with 121 controls. The full table, screenshots, and engine string are in [`report/compat.html`](report/compat.html).
+The demo jacket was priced at ₹1,399 with one schema.org offer, in stock. The condition was “below ₹1,500”.
 
-Myntra loaded. Flipkart returned a page with almost no text. Ajio refused the browser.
-
-<p>
-<img src="report/shots/myntra-m.jpg" width="220" alt="Myntra mobile screenshot, verdict loaded">
-<img src="report/shots/flipkart-m.jpg" width="220" alt="Flipkart mobile screenshot, verdict empty">
-<img src="report/shots/ajio-m.jpg" width="220" alt="Ajio mobile screenshot, verdict blocked">
-</p>
-
-## The agent outline is 6.9× smaller than the HTML
-
-On the demo shop, the same page was measured three ways. Token estimates are character counts divided by 4.
-
-| View | Characters | Estimated tokens |
+| | Kitesurf | Chrome 158 |
 |---|---:|---:|
-| Raw HTML | 10,309 | 2,578 |
-| Visible text | 774 | 194 |
-| Agent outline | 1,488 | 372 |
+| Load | 88 ms | 34 ms |
+| Price read | ₹1,399, JSON-LD | ₹1,399, JSON-LD |
+| Watch | Hit | Hit |
+| Model tokens | 0 | 0 |
 
-The outline is the accessibility tree with numbered refs an agent can click. It contained 26 actionable controls. Saved at `report/snapshot-host.docker.internal.txt`.
+The button on the product page is the phone’s half of the feature. The check itself is `lib/offer.mjs`, shared with the Notify Me watcher.
 
-## A shopper that never scraped the page
+<img src="report/notify/kitesurf-demo-jacket.jpg" width="280" alt="Demo jacket at ₹1,399 with a Notify me below ₹1,500 button">
 
-Experiment 4 discovered six tools through Kitesurf’s `WebMCP` protocol domain: `searchProducts`, `getProductDetails`, `addToCart`, `viewCart`, `setPriceAlert`, and the form tool `filterByCategory`.
+## The Galaxy A37 page will fool a naive reader
 
-The scripted run searched footwear under ₹3,500, added Cushioned Walking Shoes (₹1,799, 31% off ₹2,599), set a back-in-stock alert on Trail Grip Sneakers, and left a cart total of ₹1,799.
+https://www.samsung.com/in/smartphones/galaxy-a37/buy/ publishes four schema.org offers. Both browsers saw the same structure:
 
-<img src="report/webmcp-shop.png" width="640" alt="Demo Threads after the WebMCP shopper added Cushioned Walking Shoes">
+| Offer order | Price | Availability |
+|---|---:|---|
+| First | ₹48,999 | Out of stock |
+| Later offers | ₹48,999 and ₹56,499 | 3 of the 4 offers are in stock |
 
-## Alerts and a one-step answer
+A reader that keeps the first offer reports the phone as unavailable. The watcher now takes the lowest in-stock offer: **₹48,999, in stock**. That rule is the part worth copying. The load-time chart is not.
 
-Notify Me read the demo jacket price from schema.org JSON-LD and alerted: ₹1,399 against a ₹1,500 target. The sneakers watch stayed out of stock, so it did not alert. No phone push was configured.
+| | Kitesurf | Chrome 158 |
+|---|---:|---:|
+| Load | 5.2 s | 1.8 s |
+| HTML | 8,54,664 tokens | 8,81,119 tokens |
+| Visible text | 3,071 tokens | 3,992 tokens |
+| Accessibility outline | 2,396 tokens, 103 controls | 3,160 tokens, 117 controls |
+| HTML ÷ outline | 357× | 279× |
+| Price, after the rule | ₹48,999 in stock | ₹48,999 in stock |
+| Model tokens | 0 | 0 |
 
-Gemini (`gemini-2.5-flash`) read the outline and answered on the first step, without clicking: the cheapest in-stock footwear is Cushioned Walking Shoes at ₹1,799, discounted ₹800 from ₹2,599. That call used 898 tokens.
+On this sample Chrome finished the navigation sooner. Both already knew the price without a model. The efficiency that matters for an assistant is the middle of the table: sending the HTML is a few hundred times the outline, and the outline is still optional when the page publishes an offer.
+
+<img src="report/notify/kitesurf-galaxy-a37.jpg" width="280" alt="Galaxy A37 buy page as Kitesurf rendered it on a phone-sized viewport">
+
+The demo shop is the counterexample. It has no product JSON-LD, so the fallback takes the first rupee amount in the text, ₹2,499, which is one card in a grid. That page is not a watch target. A listing page needs a real offer, or the watch should refuse it.
+
+## What the earlier experiments still showed
+
+Eight of fifteen mobile homepages rendered, including Samsung India, Myntra, Amazon.in, and Swiggy. Ajio, Nykaa, IRCTC, and NDTV returned HTTP 403. Flipkart came back almost empty. MakeMyTrip refused the connection. Screenshots and the engine string are in [`report/compat.html`](report/compat.html).
+
+On the demo shop the outline was 6.9× smaller than the HTML (372 tokens versus 2,578) and carried 26 clickable refs. WebMCP, which Chrome’s CDP endpoint does not expose, let a scripted shopper add Cushioned Walking Shoes and stop at a ₹1,799 cart without reading the page. Gemini answered “which in-stock footwear is cheapest?” from the outline in one step, 898 tokens.
+
+Those are supporting results. The result to take from this repo is the watch: 0 model tokens on a clean product, and a deliberate choice among several offers on a real Samsung buy page.

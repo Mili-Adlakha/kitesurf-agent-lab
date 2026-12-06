@@ -1,0 +1,212 @@
+{
+  "question": "What does it cost to learn a price: a Notify Me read, versus sending the page to a model?",
+  "viewport": "412x915 mobile",
+  "tokenRule": "estimated tokens = characters / 4, rounded up",
+  "engines": [
+    {
+      "id": "kitesurf",
+      "version": "Chrome/145.0.0.0",
+      "endpoint": "ws://127.0.0.1:8787/devtools/browser",
+      "pages": [
+        {
+          "id": "demo-jacket",
+          "name": "Demo jacket",
+          "url": "http://host.docker.internal:8790/product.html?id=p3&price=1399",
+          "loadMs": 88,
+          "httpStatus": 200,
+          "warning": null,
+          "htmlChars": 2860,
+          "textChars": 111,
+          "htmlTokens": 715,
+          "textTokens": 28,
+          "outlineChars": 162,
+          "outlineTokens": 41,
+          "interactive": 3,
+          "offer": {
+            "price": 1399,
+            "inStock": true,
+            "source": "json-ld",
+            "jsonLd": {
+              "offerCount": 1,
+              "inStockCount": 1,
+              "first": {
+                "price": 1399,
+                "inStock": true
+              },
+              "rule": "lowest in-stock offer"
+            }
+          },
+          "watch": {
+            "type": "price-below",
+            "value": 1500,
+            "hit": true,
+            "modelTokens": 0
+          },
+          "shot": "notify/kitesurf-demo-jacket.jpg"
+        },
+        {
+          "id": "galaxy-a37",
+          "name": "Galaxy A37 buy page",
+          "url": "https://www.samsung.com/in/smartphones/galaxy-a37/buy/",
+          "loadMs": 5163,
+          "httpStatus": 200,
+          "warning": null,
+          "htmlChars": 3418654,
+          "textChars": 12281,
+          "htmlTokens": 854664,
+          "textTokens": 3071,
+          "outlineChars": 9584,
+          "outlineTokens": 2396,
+          "interactive": 103,
+          "offer": {
+            "price": 48999,
+            "inStock": true,
+            "source": "json-ld",
+            "jsonLd": {
+              "offerCount": 4,
+              "inStockCount": 3,
+              "first": {
+                "price": 48999,
+                "inStock": false
+              },
+              "rule": "lowest in-stock offer"
+            }
+          },
+          "watch": null,
+          "shot": "notify/kitesurf-galaxy-a37.jpg"
+        },
+        {
+          "id": "demo-shop",
+          "name": "Demo shop",
+          "url": "http://host.docker.internal:8790/shop.html",
+          "loadMs": 79,
+          "httpStatus": 200,
+          "warning": null,
+          "htmlChars": 10309,
+          "textChars": 774,
+          "htmlTokens": 2578,
+          "textTokens": 194,
+          "outlineChars": 1488,
+          "outlineTokens": 372,
+          "interactive": 26,
+          "offer": {
+            "price": 2499,
+            "inStock": false,
+            "source": "text",
+            "jsonLd": {
+              "offerCount": 0,
+              "inStockCount": 0,
+              "first": null,
+              "rule": "first rupee amount in the text"
+            }
+          },
+          "watch": null,
+          "shot": "notify/kitesurf-demo-shop.jpg"
+        }
+      ]
+    },
+    {
+      "id": "chrome",
+      "version": "Chrome/158.0.8127.108",
+      "endpoint": "ws://127.0.0.1:9222/devtools/browser/3764bf25-9e06-430a-94f4-58d50052f4ba",
+      "pages": [
+        {
+          "id": "demo-jacket",
+          "name": "Demo jacket",
+          "url": "http://127.0.0.1:8790/product.html?id=p3&price=1399",
+          "loadMs": 34,
+          "httpStatus": 200,
+          "warning": null,
+          "htmlChars": 2860,
+          "textChars": 111,
+          "htmlTokens": 715,
+          "textTokens": 28,
+          "outlineChars": 161,
+          "outlineTokens": 41,
+          "interactive": 3,
+          "offer": {
+            "price": 1399,
+            "inStock": true,
+            "source": "json-ld",
+            "jsonLd": {
+              "offerCount": 1,
+              "inStockCount": 1,
+              "first": {
+                "price": 1399,
+                "inStock": true
+              },
+              "rule": "lowest in-stock offer"
+            }
+          },
+          "watch": {
+            "type": "price-below",
+            "value": 1500,
+            "hit": true,
+            "modelTokens": 0
+          },
+          "shot": "notify/chrome-demo-jacket.jpg"
+        },
+        {
+          "id": "galaxy-a37",
+          "name": "Galaxy A37 buy page",
+          "url": "https://www.samsung.com/in/smartphones/galaxy-a37/buy/",
+          "loadMs": 1808,
+          "httpStatus": 200,
+          "warning": null,
+          "htmlChars": 3524476,
+          "textChars": 15967,
+          "htmlTokens": 881119,
+          "textTokens": 3992,
+          "outlineChars": 12640,
+          "outlineTokens": 3160,
+          "interactive": 117,
+          "offer": {
+            "price": 48999,
+            "inStock": true,
+            "source": "json-ld",
+            "jsonLd": {
+              "offerCount": 4,
+              "inStockCount": 3,
+              "first": {
+                "price": 48999,
+                "inStock": false
+              },
+              "rule": "lowest in-stock offer"
+            }
+          },
+          "watch": null,
+          "shot": "notify/chrome-galaxy-a37.jpg"
+        },
+        {
+          "id": "demo-shop",
+          "name": "Demo shop",
+          "url": "http://127.0.0.1:8790/shop.html",
+          "loadMs": 22,
+          "httpStatus": 200,
+          "warning": null,
+          "htmlChars": 10300,
+          "textChars": 774,
+          "htmlTokens": 2575,
+          "textTokens": 194,
+          "outlineChars": 1453,
+          "outlineTokens": 364,
+          "interactive": 26,
+          "offer": {
+            "price": 2499,
+            "inStock": false,
+            "source": "text",
+            "jsonLd": {
+              "offerCount": 0,
+              "inStockCount": 0,
+              "first": null,
+              "rule": "first rupee amount in the text"
+            }
+          },
+          "watch": null,
+          "shot": "notify/chrome-demo-shop.jpg"
+        }
+      ]
+    }
+  ],
+  "measuredAt": "2026-12-06T14:33:33.775Z"
+}
