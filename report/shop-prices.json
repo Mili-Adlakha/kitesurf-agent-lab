@@ -1,0 +1,677 @@
+{
+  "question": "Can a Notify Me watch read the price on real product pages without sending the page to an AI?",
+  "engine": "Chrome/145.0.0.0",
+  "endpoint": "ws://127.0.0.1:8787/devtools/browser",
+  "viewport": "412x915 mobile",
+  "measuredAt": "2026-12-06T15:25:29.411Z",
+  "verdicts": {
+    "price": "price of the watched model read from the shop's structured data (schema.org JSON-LD or a price meta tag); no AI",
+    "wrong-model": "the page publishes structured prices, but none for the model on the page that was opened",
+    "guess": "no structured price; the first rupee amount in the text was taken, which may be the wrong number",
+    "no-price": "page opened but no price could be read",
+    "blocked": "the shop refused the visit (HTTP 403/429 or a bot page)",
+    "empty": "the page came back with almost no text",
+    "failed": "navigation failed"
+  },
+  "tokenRule": "estimated tokens = characters / 4, rounded up",
+  "results": [
+    {
+      "id": "samsung-a37",
+      "shop": "Samsung.com",
+      "product": "Galaxy A37 5G, 8 GB | 128 GB",
+      "group": "a37",
+      "match": {
+        "name": "A37 5G 8 GB | 128 GB"
+      },
+      "url": "https://www.samsung.com/in/smartphones/galaxy-a37/buy/",
+      "loadMs": 4901,
+      "httpStatus": 200,
+      "warning": null,
+      "title": "Buy new Galaxy A37 5G - Price & Offers | Samsung India",
+      "textChars": 12281,
+      "textTokens": 3071,
+      "outlineTokens": 2396,
+      "interactive": 103,
+      "price": 48999,
+      "inStock": true,
+      "source": "json-ld",
+      "chosen": {
+        "name": "Galaxy A37 5G 8 GB | 128 GB Awesome Charcoal",
+        "sku": "SM-A376EZAD",
+        "price": 48999,
+        "inStock": true
+      },
+      "rule": "cheapest in-stock offer for the watched model",
+      "offerCount": 4,
+      "matchedCount": 2,
+      "offers": [
+        {
+          "name": "Galaxy A37 5G 8 GB | 128 GB Awesome Lavender",
+          "sku": "SM-A376ELVD",
+          "price": 48999,
+          "inStock": false
+        },
+        {
+          "name": "Galaxy A37 5G 8 GB | 128 GB Awesome Charcoal",
+          "sku": "SM-A376EZAD",
+          "price": 48999,
+          "inStock": true
+        },
+        {
+          "name": "Galaxy A37 5G 8 GB | 256 GB Awesome Graygreen",
+          "sku": "SM-A376EDGG",
+          "price": 56499,
+          "inStock": true
+        },
+        {
+          "name": "Galaxy A37 5G 8 GB | 256 GB Awesome Charcoal",
+          "sku": "SM-A376EZAG",
+          "price": 56499,
+          "inStock": true
+        }
+      ],
+      "naive": {
+        "price": 48999,
+        "source": "json-ld",
+        "chosen": {
+          "name": "Galaxy A37 5G 8 GB | 128 GB Awesome Charcoal",
+          "sku": "SM-A376EZAD",
+          "price": 48999,
+          "inStock": true
+        },
+        "rule": "cheapest in-stock offer on the page"
+      },
+      "verdict": "price",
+      "shot": "shops/samsung-a37.jpg"
+    },
+    {
+      "id": "flipkart-a37",
+      "shop": "Flipkart",
+      "product": "Galaxy A37 5G, 8 GB | 128 GB",
+      "group": "a37",
+      "match": {
+        "name": "128 GB"
+      },
+      "url": "https://www.flipkart.com/samsung-galaxy-a37-5g-awesome-graygreen-128-gb/p/itm793d1b5fe9bc5",
+      "loadMs": 3682,
+      "httpStatus": 200,
+      "warning": null,
+      "title": "Samsung Galaxy A37 5G (128 GB Storage, 8 GB RAM) Online at Best Price On Flipkart.com",
+      "textChars": 125,
+      "textTokens": 32,
+      "outlineTokens": 32,
+      "interactive": 0,
+      "price": null,
+      "inStock": true,
+      "source": null,
+      "chosen": null,
+      "rule": "page has offers, none for the watched model",
+      "offerCount": 1,
+      "matchedCount": 0,
+      "offers": [
+        {
+          "name": "Samsung Galaxy A37 5G (Awesome Charcoal, 256 GB)",
+          "sku": "MOBHHENSQZFDSCDY",
+          "price": 53999,
+          "inStock": true
+        }
+      ],
+      "naive": {
+        "price": 53999,
+        "source": "json-ld",
+        "chosen": {
+          "name": "Samsung Galaxy A37 5G (Awesome Charcoal, 256 GB)",
+          "sku": "MOBHHENSQZFDSCDY",
+          "price": 53999,
+          "inStock": true
+        },
+        "rule": "cheapest in-stock offer on the page"
+      },
+      "verdict": "wrong-model",
+      "shot": "shops/flipkart-a37.jpg"
+    },
+    {
+      "id": "amazon-a37",
+      "shop": "Amazon.in",
+      "product": "Galaxy A37 5G, 8 GB | 128 GB",
+      "group": "a37",
+      "match": {
+        "name": "128GB"
+      },
+      "url": "https://www.amazon.in/dp/B0GS1DDQXH",
+      "loadMs": 7087,
+      "httpStatus": 200,
+      "warning": null,
+      "title": "Samsung Galaxy A37 5G (Awesome Graygreen, 8GB RAM, 128GB Storage)_with Other Offers : Amazon.in: Electronics",
+      "textChars": 15878,
+      "textTokens": 3970,
+      "outlineTokens": 4015,
+      "interactive": 262,
+      "price": 500,
+      "inStock": true,
+      "source": "text",
+      "chosen": null,
+      "rule": "first rupee amount in the text, a guess",
+      "offerCount": 0,
+      "matchedCount": 0,
+      "offers": [],
+      "naive": {
+        "price": 500,
+        "source": "text",
+        "chosen": null,
+        "rule": "first rupee amount in the text, a guess"
+      },
+      "verdict": "guess",
+      "shot": "shops/amazon-a37.jpg"
+    },
+    {
+      "id": "croma-a37",
+      "shop": "Croma",
+      "product": "Galaxy A37 5G, 8 GB | 128 GB",
+      "group": "a37",
+      "match": {
+        "name": "128GB"
+      },
+      "url": "https://www.croma.com/samsung-galaxy-a37-5g-8gb-ram-128gb-awesome-charcoal-/p/322130",
+      "loadMs": 191,
+      "httpStatus": 403,
+      "warning": null,
+      "title": "Access Denied",
+      "textChars": 257,
+      "textTokens": 65,
+      "outlineTokens": 58,
+      "interactive": 0,
+      "price": null,
+      "inStock": true,
+      "source": null,
+      "chosen": null,
+      "rule": "no price on the page",
+      "offerCount": 0,
+      "matchedCount": 0,
+      "offers": [],
+      "naive": {
+        "price": null,
+        "source": null,
+        "chosen": null,
+        "rule": "no price on the page"
+      },
+      "verdict": "blocked",
+      "shot": "shops/croma-a37.jpg"
+    },
+    {
+      "id": "reliance-a37",
+      "shop": "Reliance Digital",
+      "product": "Galaxy A37 5G, 8 GB | 128 GB",
+      "group": "a37",
+      "match": {
+        "name": "128 GB"
+      },
+      "url": "https://www.reliancedigital.in/product/samsung-galaxy-a37-5g-128-gb-8-gb-ram-awesome-graygreen-mobile-phone-mnacdr-9995148",
+      "loadMs": 165,
+      "httpStatus": 403,
+      "warning": null,
+      "title": "Access Denied",
+      "textChars": 295,
+      "textTokens": 74,
+      "outlineTokens": 58,
+      "interactive": 0,
+      "price": null,
+      "inStock": true,
+      "source": null,
+      "chosen": null,
+      "rule": "no price on the page",
+      "offerCount": 0,
+      "matchedCount": 0,
+      "offers": [],
+      "naive": {
+        "price": null,
+        "source": null,
+        "chosen": null,
+        "rule": "no price on the page"
+      },
+      "verdict": "blocked",
+      "shot": "shops/reliance-a37.jpg"
+    },
+    {
+      "id": "samsung-a57",
+      "shop": "Samsung.com",
+      "product": "Galaxy A57 5G, 8 GB | 256 GB",
+      "group": "samsung",
+      "match": {
+        "name": "A57 5G 8 GB | 256 GB"
+      },
+      "url": "https://www.samsung.com/in/smartphones/galaxy-a57/buy/",
+      "loadMs": 5258,
+      "httpStatus": 200,
+      "warning": null,
+      "title": "Buy new Galaxy A57 5G - Price & Offers | Samsung India",
+      "textChars": 11924,
+      "textTokens": 2981,
+      "outlineTokens": 2138,
+      "interactive": 96,
+      "price": 64999,
+      "inStock": true,
+      "source": "json-ld",
+      "chosen": {
+        "name": "Galaxy A57 5G 8 GB | 256 GB Awesome Navy",
+        "sku": "SM-A576BDBF",
+        "price": 64999,
+        "inStock": true
+      },
+      "rule": "cheapest in-stock offer for the watched model",
+      "offerCount": 3,
+      "matchedCount": 3,
+      "offers": [
+        {
+          "name": "Galaxy A57 5G 8 GB | 256 GB Awesome Navy",
+          "sku": "SM-A576BDBF",
+          "price": 64999,
+          "inStock": true
+        },
+        {
+          "name": "Galaxy A57 5G 8 GB | 256 GB Awesome Icyblue",
+          "sku": "SM-A576BLBF",
+          "price": 64999,
+          "inStock": true
+        },
+        {
+          "name": "Galaxy A57 5G 8 GB | 256 GB Awesome Lilac",
+          "sku": "SM-A576BZVF",
+          "price": 64999,
+          "inStock": true
+        }
+      ],
+      "naive": {
+        "price": 64999,
+        "source": "json-ld",
+        "chosen": {
+          "name": "Galaxy A57 5G 8 GB | 256 GB Awesome Navy",
+          "sku": "SM-A576BDBF",
+          "price": 64999,
+          "inStock": true
+        },
+        "rule": "cheapest in-stock offer on the page"
+      },
+      "verdict": "price",
+      "shot": "shops/samsung-a57.jpg"
+    },
+    {
+      "id": "samsung-s26",
+      "shop": "Samsung.com",
+      "product": "Galaxy S26, 256 GB",
+      "group": "samsung",
+      "match": {
+        "name": "Galaxy S26 256 GB"
+      },
+      "url": "https://www.samsung.com/in/smartphones/galaxy-s26/buy/",
+      "loadMs": 5807,
+      "httpStatus": 200,
+      "warning": null,
+      "title": "Buy new Galaxy S26, S26+ & S26 FE | Price & Offers | Samsung India",
+      "textChars": 16793,
+      "textTokens": 4199,
+      "outlineTokens": 2853,
+      "interactive": 138,
+      "price": 97999,
+      "inStock": true,
+      "source": "json-ld",
+      "chosen": {
+        "name": "Galaxy S26 256 GB｜12 GB Pink Gold",
+        "sku": "SM-S942BZDC",
+        "price": 97999,
+        "inStock": true
+      },
+      "rule": "cheapest in-stock offer for the watched model",
+      "offerCount": 15,
+      "matchedCount": 6,
+      "offers": [
+        {
+          "name": "Galaxy S26+ 256 GB｜12 GB Pink Gold",
+          "sku": "SM-S947BZDB",
+          "price": 134999,
+          "inStock": true
+        },
+        {
+          "name": "Galaxy S26 256 GB｜12 GB Pink Gold",
+          "sku": "SM-S942BZDC",
+          "price": 97999,
+          "inStock": true
+        },
+        {
+          "name": "Galaxy S26 256 GB｜12 GB Silver Shadow",
+          "sku": "SM-S942BZSC",
+          "price": 97999,
+          "inStock": true
+        },
+        {
+          "name": "Galaxy S26 256 GB｜12 GB Cobalt Violet",
+          "sku": "SM-S942BZVC",
+          "price": 97999,
+          "inStock": true
+        },
+        {
+          "name": "Galaxy S26 256 GB｜12 GB Black",
+          "sku": "SM-S942BZKC",
+          "price": 97999,
+          "inStock": true
+        },
+        {
+          "name": "Galaxy S26 256 GB｜12 GB Sky Blue",
+          "sku": "SM-S942BLBC",
+          "price": 97999,
+          "inStock": true
+        },
+        {
+          "name": "Galaxy S26 256 GB｜12 GB White",
+          "sku": "SM-S942BZWC",
+          "price": 97999,
+          "inStock": true
+        },
+        {
+          "name": "Galaxy S26 512 GB｜12 GB Silver Shadow",
+          "sku": "SM-S942BZSQ",
+          "price": 117999,
+          "inStock": true
+        },
+        {
+          "name": "Galaxy S26 512 GB｜12 GB Cobalt Violet",
+          "sku": "SM-S942BZVQ",
+          "price": 117999,
+          "inStock": false
+        },
+        {
+          "name": "Galaxy S26 512 GB｜12 GB Black",
+          "sku": "SM-S942BZKQ",
+          "price": 117999,
+          "inStock": true
+        },
+        {
+          "name": "Galaxy S26 512 GB｜12 GB Sky Blue",
+          "sku": "SM-S942BLBQ",
+          "price": 117999,
+          "inStock": true
+        },
+        {
+          "name": "Galaxy S26 512 GB｜12 GB White",
+          "sku": "SM-S942BZWQ",
+          "price": 117999,
+          "inStock": true
+        },
+        {
+          "name": "Galaxy S26 FE 256 GB｜8 GB Blueberry",
+          "sku": "SM-S741BZVC",
+          "price": 79999,
+          "inStock": true
+        },
+        {
+          "name": "Galaxy S26 FE 256 GB｜8 GB Graphite",
+          "sku": "SM-S741BZKC",
+          "price": 79999,
+          "inStock": true
+        },
+        {
+          "name": "Galaxy S26 FE 256 GB｜8 GB Pistachio",
+          "sku": "SM-S741BLGC",
+          "price": 79999,
+          "inStock": true
+        }
+      ],
+      "naive": {
+        "price": 79999,
+        "source": "json-ld",
+        "chosen": {
+          "name": "Galaxy S26 FE 256 GB｜8 GB Blueberry",
+          "sku": "SM-S741BZVC",
+          "price": 79999,
+          "inStock": true
+        },
+        "rule": "cheapest in-stock offer on the page"
+      },
+      "verdict": "price",
+      "shot": "shops/samsung-s26.jpg"
+    },
+    {
+      "id": "samsung-s26-ultra",
+      "shop": "Samsung.com",
+      "product": "Galaxy S26 Ultra, 256 GB",
+      "group": "samsung",
+      "match": {
+        "name": "S26 Ultra 256 GB"
+      },
+      "url": "https://www.samsung.com/in/smartphones/galaxy-s26-ultra/buy/",
+      "loadMs": 7257,
+      "httpStatus": 200,
+      "warning": null,
+      "title": "Buy new Galaxy S26 Ultra | Price & Offers | Samsung India",
+      "textChars": 13935,
+      "textTokens": 3484,
+      "outlineTokens": 2894,
+      "interactive": 165,
+      "price": 146999,
+      "inStock": true,
+      "source": "json-ld",
+      "chosen": {
+        "name": "Galaxy S26 Ultra 256 GB｜12 GB Pink Gold",
+        "sku": "SM-S948BZDB",
+        "price": 146999,
+        "inStock": true
+      },
+      "rule": "cheapest in-stock offer for the watched model",
+      "offerCount": 12,
+      "matchedCount": 6,
+      "offers": [
+        {
+          "name": "Galaxy S26 Ultra 256 GB｜12 GB Pink Gold",
+          "sku": "SM-S948BZDB",
+          "price": 146999,
+          "inStock": true
+        },
+        {
+          "name": "Galaxy S26 Ultra 256 GB｜12 GB Silver Shadow",
+          "sku": "SM-S948BZSB",
+          "price": 146999,
+          "inStock": true
+        },
+        {
+          "name": "Galaxy S26 Ultra 256 GB｜12 GB Cobalt Violet",
+          "sku": "SM-S948BZVB",
+          "price": 146999,
+          "inStock": true
+        },
+        {
+          "name": "Galaxy S26 Ultra 256 GB｜12 GB Black",
+          "sku": "SM-S948BZKB",
+          "price": 146999,
+          "inStock": true
+        },
+        {
+          "name": "Galaxy S26 Ultra 256 GB｜12 GB Sky Blue",
+          "sku": "SM-S948BLBB",
+          "price": 146999,
+          "inStock": true
+        },
+        {
+          "name": "Galaxy S26 Ultra 256 GB｜12 GB White",
+          "sku": "SM-S948BZWB",
+          "price": 146999,
+          "inStock": true
+        },
+        {
+          "name": "Galaxy S26 Ultra 512 GB｜12 GB Pink Gold",
+          "sku": "SM-S948BZDC",
+          "price": 166999,
+          "inStock": true
+        },
+        {
+          "name": "Galaxy S26 Ultra 512 GB｜12 GB Silver Shadow",
+          "sku": "SM-S948BZSC",
+          "price": 166999,
+          "inStock": true
+        },
+        {
+          "name": "Galaxy S26 Ultra 512 GB｜12 GB Cobalt Violet",
+          "sku": "SM-S948BZVC",
+          "price": 166999,
+          "inStock": true
+        },
+        {
+          "name": "Galaxy S26 Ultra 512 GB｜12 GB Black",
+          "sku": "SM-S948BZKC",
+          "price": 166999,
+          "inStock": true
+        },
+        {
+          "name": "Galaxy S26 Ultra 512 GB｜12 GB Sky Blue",
+          "sku": "SM-S948BLBC",
+          "price": 166999,
+          "inStock": true
+        },
+        {
+          "name": "Galaxy S26 Ultra 512 GB｜12 GB White",
+          "sku": "SM-S948BZWC",
+          "price": 166999,
+          "inStock": true
+        }
+      ],
+      "naive": {
+        "price": 146999,
+        "source": "json-ld",
+        "chosen": {
+          "name": "Galaxy S26 Ultra 256 GB｜12 GB Pink Gold",
+          "sku": "SM-S948BZDB",
+          "price": 146999,
+          "inStock": true
+        },
+        "rule": "cheapest in-stock offer on the page"
+      },
+      "verdict": "price",
+      "shot": "shops/samsung-s26-ultra.jpg"
+    },
+    {
+      "id": "samsung-z-flip8",
+      "shop": "Samsung.com",
+      "product": "Galaxy Z Flip8, 512 GB",
+      "group": "samsung",
+      "match": {
+        "name": "Z Flip8 512 GB"
+      },
+      "url": "https://www.samsung.com/in/smartphones/galaxy-z-flip8/buy/",
+      "loadMs": 5631,
+      "httpStatus": 200,
+      "warning": null,
+      "title": "Buy New Galaxy Z Flip8 | Price & Offers | Samsung India",
+      "textChars": 20000,
+      "textTokens": 5000,
+      "outlineTokens": 3341,
+      "interactive": 94,
+      "price": 144999,
+      "inStock": true,
+      "source": "json-ld",
+      "chosen": {
+        "name": "Galaxy Z Flip8 512 GB｜12 GB Pink",
+        "sku": "SM-F776BLIE",
+        "price": 144999,
+        "inStock": true
+      },
+      "rule": "cheapest in-stock offer for the watched model",
+      "offerCount": 3,
+      "matchedCount": 3,
+      "offers": [
+        {
+          "name": "Galaxy Z Flip8 512 GB｜12 GB Pink",
+          "sku": "SM-F776BLIE",
+          "price": 144999,
+          "inStock": true
+        },
+        {
+          "name": "Galaxy Z Flip8 512 GB｜12 GB Graphite",
+          "sku": "SM-F776BZKE",
+          "price": 144999,
+          "inStock": true
+        },
+        {
+          "name": "Galaxy Z Flip8 512 GB｜12 GB Cream",
+          "sku": "SM-F776BZWE",
+          "price": 144999,
+          "inStock": true
+        }
+      ],
+      "naive": {
+        "price": 144999,
+        "source": "json-ld",
+        "chosen": {
+          "name": "Galaxy Z Flip8 512 GB｜12 GB Pink",
+          "sku": "SM-F776BLIE",
+          "price": 144999,
+          "inStock": true
+        },
+        "rule": "cheapest in-stock offer on the page"
+      },
+      "verdict": "price",
+      "shot": "shops/samsung-z-flip8.jpg"
+    },
+    {
+      "id": "samsung-buds4-pro",
+      "shop": "Samsung.com",
+      "product": "Galaxy Buds4 Pro, White",
+      "group": "samsung",
+      "match": {
+        "sku": "SM-R640NZWA"
+      },
+      "url": "https://www.samsung.com/in/audio-sound/galaxy-buds4-pro/buy/",
+      "loadMs": 5044,
+      "httpStatus": 200,
+      "warning": null,
+      "title": "Buy new Galaxy Buds4 & 4 Pro - Price & Offers | Samsung India",
+      "textChars": 12944,
+      "textTokens": 3236,
+      "outlineTokens": 2633,
+      "interactive": 120,
+      "price": 22999,
+      "inStock": false,
+      "source": "json-ld",
+      "chosen": {
+        "name": "Galaxy Buds4 Pro White",
+        "sku": "SM-R640NZWA",
+        "price": 22999,
+        "inStock": false
+      },
+      "rule": "watched model found, none in stock",
+      "offerCount": 3,
+      "matchedCount": 1,
+      "offers": [
+        {
+          "name": "Galaxy Buds4 Pro Pink Gold",
+          "sku": "SM-R640NZDA",
+          "price": 22999,
+          "inStock": true
+        },
+        {
+          "name": "Galaxy Buds4 Pro White",
+          "sku": "SM-R640NZWA",
+          "price": 22999,
+          "inStock": false
+        },
+        {
+          "name": "Galaxy Buds4 Pro Black",
+          "sku": "SM-R640NZKA",
+          "price": 22999,
+          "inStock": true
+        }
+      ],
+      "naive": {
+        "price": 22999,
+        "source": "json-ld",
+        "chosen": {
+          "name": "Galaxy Buds4 Pro Pink Gold",
+          "sku": "SM-R640NZDA",
+          "price": 22999,
+          "inStock": true
+        },
+        "rule": "cheapest in-stock offer on the page"
+      },
+      "verdict": "price",
+      "shot": "shops/samsung-buds4-pro.jpg"
+    }
+  ]
+}

@@ -1,0 +1,474 @@
+{
+  "question": "Does a Notify Me watch alert once when a condition flips, stay quiet otherwise, and spend no AI tokens?",
+  "engine": "Chrome/145.0.0.0",
+  "endpoint": "ws://127.0.0.1:8787/devtools/browser",
+  "viewport": "412x915 mobile",
+  "measuredAt": "2026-12-06T15:20:53.780Z",
+  "tokenRule": "estimated tokens = characters / 4, rounded up",
+  "partA": {
+    "note": "The script changed the sample jacket's price between checks. Each check opened the page fresh in Kitesurf.",
+    "watch": {
+      "name": "Sample jacket below ₹1,500",
+      "condition": {
+        "type": "price-below",
+        "value": 1500
+      }
+    },
+    "checks": [
+      {
+        "day": 1,
+        "setPrice": 1899,
+        "ok": true,
+        "loadMs": 83,
+        "checkMs": 692,
+        "httpStatus": 200,
+        "price": 1899,
+        "inStock": true,
+        "chosen": {
+          "name": "Monsoon Rain Jacket",
+          "sku": "p3",
+          "price": 1899,
+          "inStock": true
+        },
+        "hit": false,
+        "alert": false,
+        "detail": "price ₹1899 (target ₹1500, via json-ld)",
+        "aiTokens": 0,
+        "outlineTokens": 153
+      },
+      {
+        "day": 2,
+        "setPrice": 1899,
+        "ok": true,
+        "loadMs": 73,
+        "checkMs": 682,
+        "httpStatus": 200,
+        "price": 1899,
+        "inStock": true,
+        "chosen": {
+          "name": "Monsoon Rain Jacket",
+          "sku": "p3",
+          "price": 1899,
+          "inStock": true
+        },
+        "hit": false,
+        "alert": false,
+        "detail": "price ₹1899 (target ₹1500, via json-ld)",
+        "aiTokens": 0,
+        "outlineTokens": 153
+      },
+      {
+        "day": 3,
+        "setPrice": 1749,
+        "ok": true,
+        "loadMs": 75,
+        "checkMs": 686,
+        "httpStatus": 200,
+        "price": 1749,
+        "inStock": true,
+        "chosen": {
+          "name": "Monsoon Rain Jacket",
+          "sku": "p3",
+          "price": 1749,
+          "inStock": true
+        },
+        "hit": false,
+        "alert": false,
+        "detail": "price ₹1749 (target ₹1500, via json-ld)",
+        "aiTokens": 0,
+        "outlineTokens": 153
+      },
+      {
+        "day": 4,
+        "setPrice": 1499,
+        "ok": true,
+        "loadMs": 71,
+        "checkMs": 680,
+        "httpStatus": 200,
+        "price": 1499,
+        "inStock": true,
+        "chosen": {
+          "name": "Monsoon Rain Jacket",
+          "sku": "p3",
+          "price": 1499,
+          "inStock": true
+        },
+        "hit": true,
+        "alert": true,
+        "detail": "price ₹1499 (target ₹1500, via json-ld)",
+        "aiTokens": 0,
+        "outlineTokens": 152
+      },
+      {
+        "day": 5,
+        "setPrice": 1399,
+        "ok": true,
+        "loadMs": 73,
+        "checkMs": 681,
+        "httpStatus": 200,
+        "price": 1399,
+        "inStock": true,
+        "chosen": {
+          "name": "Monsoon Rain Jacket",
+          "sku": "p3",
+          "price": 1399,
+          "inStock": true
+        },
+        "hit": true,
+        "alert": false,
+        "detail": "price ₹1399 (target ₹1500, via json-ld)",
+        "aiTokens": 0,
+        "outlineTokens": 152
+      },
+      {
+        "day": 6,
+        "setPrice": 1399,
+        "ok": true,
+        "loadMs": 74,
+        "checkMs": 681,
+        "httpStatus": 200,
+        "price": 1399,
+        "inStock": true,
+        "chosen": {
+          "name": "Monsoon Rain Jacket",
+          "sku": "p3",
+          "price": 1399,
+          "inStock": true
+        },
+        "hit": true,
+        "alert": false,
+        "detail": "price ₹1399 (target ₹1500, via json-ld)",
+        "aiTokens": 0,
+        "outlineTokens": 152
+      },
+      {
+        "day": 7,
+        "setPrice": 1599,
+        "ok": true,
+        "loadMs": 70,
+        "checkMs": 678,
+        "httpStatus": 200,
+        "price": 1599,
+        "inStock": true,
+        "chosen": {
+          "name": "Monsoon Rain Jacket",
+          "sku": "p3",
+          "price": 1599,
+          "inStock": true
+        },
+        "hit": false,
+        "alert": false,
+        "detail": "price ₹1599 (target ₹1500, via json-ld)",
+        "aiTokens": 0,
+        "outlineTokens": 153
+      },
+      {
+        "day": 8,
+        "setPrice": 1449,
+        "ok": true,
+        "loadMs": 72,
+        "checkMs": 677,
+        "httpStatus": 200,
+        "price": 1449,
+        "inStock": true,
+        "chosen": {
+          "name": "Monsoon Rain Jacket",
+          "sku": "p3",
+          "price": 1449,
+          "inStock": true
+        },
+        "hit": true,
+        "alert": true,
+        "detail": "price ₹1449 (target ₹1500, via json-ld)",
+        "aiTokens": 0,
+        "outlineTokens": 152
+      }
+    ],
+    "totals": {
+      "checks": 8,
+      "alerts": 2,
+      "aiTokens": 0,
+      "outlineTokens": 1220
+    }
+  },
+  "partB": {
+    "note": "Real Samsung India pages, 5 rounds about 20 s apart. Prices were not changed by us.",
+    "watches": [
+      {
+        "id": "a37-under-45k",
+        "name": "Galaxy A37 8 GB | 128 GB under ₹45,000",
+        "url": "https://www.samsung.com/in/smartphones/galaxy-a37/buy/",
+        "match": {
+          "name": "A37 5G 8 GB | 128 GB"
+        },
+        "condition": {
+          "type": "price-below",
+          "value": 45000
+        },
+        "checks": [
+          {
+            "round": 1,
+            "at": "2026-12-06T15:18:09.757Z",
+            "ok": true,
+            "loadMs": 5426,
+            "checkMs": 8449,
+            "httpStatus": 200,
+            "price": 48999,
+            "inStock": true,
+            "chosen": {
+              "name": "Galaxy A37 5G 8 GB | 128 GB Awesome Charcoal",
+              "sku": "SM-A376EZAD",
+              "price": 48999,
+              "inStock": true
+            },
+            "hit": false,
+            "alert": false,
+            "detail": "price ₹48999 (target ₹45000, via json-ld)",
+            "aiTokens": 0,
+            "outlineTokens": 2396
+          },
+          {
+            "round": 2,
+            "at": "2026-12-06T15:18:47.331Z",
+            "ok": true,
+            "loadMs": 5605,
+            "checkMs": 8621,
+            "httpStatus": 200,
+            "price": 48999,
+            "inStock": true,
+            "chosen": {
+              "name": "Galaxy A37 5G 8 GB | 128 GB Awesome Charcoal",
+              "sku": "SM-A376EZAD",
+              "price": 48999,
+              "inStock": true
+            },
+            "hit": false,
+            "alert": false,
+            "detail": "price ₹48999 (target ₹45000, via json-ld)",
+            "aiTokens": 0,
+            "outlineTokens": 2396
+          },
+          {
+            "round": 3,
+            "at": "2026-12-06T15:19:30.793Z",
+            "ok": true,
+            "loadMs": 11369,
+            "checkMs": 14392,
+            "httpStatus": 200,
+            "price": 48999,
+            "inStock": true,
+            "chosen": {
+              "name": "Galaxy A37 5G 8 GB | 128 GB Awesome Charcoal",
+              "sku": "SM-A376EZAD",
+              "price": 48999,
+              "inStock": true
+            },
+            "hit": false,
+            "alert": false,
+            "detail": "price ₹48999 (target ₹45000, via json-ld)",
+            "aiTokens": 0,
+            "outlineTokens": 2396
+          },
+          {
+            "round": 4,
+            "at": "2026-12-06T15:20:07.527Z",
+            "ok": true,
+            "loadMs": 5038,
+            "checkMs": 8062,
+            "httpStatus": 200,
+            "price": 48999,
+            "inStock": true,
+            "chosen": {
+              "name": "Galaxy A37 5G 8 GB | 128 GB Awesome Charcoal",
+              "sku": "SM-A376EZAD",
+              "price": 48999,
+              "inStock": true
+            },
+            "hit": false,
+            "alert": false,
+            "detail": "price ₹48999 (target ₹45000, via json-ld)",
+            "aiTokens": 0,
+            "outlineTokens": 2396
+          },
+          {
+            "round": 5,
+            "at": "2026-12-06T15:20:44.927Z",
+            "ok": true,
+            "loadMs": 4946,
+            "checkMs": 7968,
+            "httpStatus": 200,
+            "price": 48999,
+            "inStock": true,
+            "chosen": {
+              "name": "Galaxy A37 5G 8 GB | 128 GB Awesome Charcoal",
+              "sku": "SM-A376EZAD",
+              "price": 48999,
+              "inStock": true
+            },
+            "hit": false,
+            "alert": false,
+            "detail": "price ₹48999 (target ₹45000, via json-ld)",
+            "aiTokens": 0,
+            "outlineTokens": 2396
+          }
+        ],
+        "totals": {
+          "checks": 5,
+          "alerts": 0,
+          "aiTokens": 0,
+          "outlineTokens": 11980,
+          "prices": [
+            48999
+          ]
+        }
+      },
+      {
+        "id": "buds4-pro-white",
+        "name": "Galaxy Buds4 Pro White back in stock",
+        "url": "https://www.samsung.com/in/audio-sound/galaxy-buds4-pro/buy/",
+        "match": {
+          "sku": "SM-R640NZWA"
+        },
+        "condition": {
+          "type": "in-stock"
+        },
+        "checks": [
+          {
+            "round": 1,
+            "at": "2026-12-06T15:18:18.484Z",
+            "ok": true,
+            "loadMs": 5521,
+            "checkMs": 8539,
+            "httpStatus": 200,
+            "price": 22999,
+            "inStock": false,
+            "chosen": {
+              "name": "Galaxy Buds4 Pro White",
+              "sku": "SM-R640NZWA",
+              "price": 22999,
+              "inStock": false
+            },
+            "hit": false,
+            "alert": false,
+            "detail": "out of stock",
+            "aiTokens": 0,
+            "outlineTokens": 2634
+          },
+          {
+            "round": 2,
+            "at": "2026-12-06T15:18:56.178Z",
+            "ok": true,
+            "loadMs": 5642,
+            "checkMs": 8664,
+            "httpStatus": 200,
+            "price": 22999,
+            "inStock": false,
+            "chosen": {
+              "name": "Galaxy Buds4 Pro White",
+              "sku": "SM-R640NZWA",
+              "price": 22999,
+              "inStock": false
+            },
+            "hit": false,
+            "alert": false,
+            "detail": "out of stock",
+            "aiTokens": 0,
+            "outlineTokens": 2633
+          },
+          {
+            "round": 3,
+            "at": "2026-12-06T15:19:39.245Z",
+            "ok": true,
+            "loadMs": 5252,
+            "checkMs": 8271,
+            "httpStatus": 200,
+            "price": 22999,
+            "inStock": false,
+            "chosen": {
+              "name": "Galaxy Buds4 Pro White",
+              "sku": "SM-R640NZWA",
+              "price": 22999,
+              "inStock": false
+            },
+            "hit": false,
+            "alert": false,
+            "detail": "out of stock",
+            "aiTokens": 0,
+            "outlineTokens": 2633
+          },
+          {
+            "round": 4,
+            "at": "2026-12-06T15:20:16.726Z",
+            "ok": true,
+            "loadMs": 5997,
+            "checkMs": 9014,
+            "httpStatus": 200,
+            "price": 22999,
+            "inStock": false,
+            "chosen": {
+              "name": "Galaxy Buds4 Pro White",
+              "sku": "SM-R640NZWA",
+              "price": 22999,
+              "inStock": false
+            },
+            "hit": false,
+            "alert": false,
+            "detail": "out of stock",
+            "aiTokens": 0,
+            "outlineTokens": 2634
+          },
+          {
+            "round": 5,
+            "at": "2026-12-06T15:20:53.477Z",
+            "ok": true,
+            "loadMs": 5348,
+            "checkMs": 8365,
+            "httpStatus": 200,
+            "price": 22999,
+            "inStock": false,
+            "chosen": {
+              "name": "Galaxy Buds4 Pro White",
+              "sku": "SM-R640NZWA",
+              "price": 22999,
+              "inStock": false
+            },
+            "hit": false,
+            "alert": false,
+            "detail": "out of stock",
+            "aiTokens": 0,
+            "outlineTokens": 2633
+          }
+        ],
+        "totals": {
+          "checks": 5,
+          "alerts": 0,
+          "aiTokens": 0,
+          "outlineTokens": 13167,
+          "prices": [
+            22999
+          ]
+        }
+      }
+    ]
+  },
+  "alertsReceived": [
+    {
+      "at": "2026-12-06T15:17:57.904Z",
+      "watch": "Sample jacket below ₹1,500",
+      "url": "http://host.docker.internal:8790/product.html?id=p3",
+      "hit": true,
+      "value": 1499,
+      "detail": "price ₹1499 (target ₹1500, via json-ld)",
+      "screenshot": null
+    },
+    {
+      "at": "2026-12-06T15:18:01.086Z",
+      "watch": "Sample jacket below ₹1,500",
+      "url": "http://host.docker.internal:8790/product.html?id=p3",
+      "hit": true,
+      "value": 1449,
+      "detail": "price ₹1449 (target ₹1500, via json-ld)",
+      "screenshot": null
+    }
+  ]
+}

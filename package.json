@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Weekend experiments: an AI-agent-ready browser on top of Kitesurf (CDP).",
+  "description": "Notify Me on Kitesurf: price and stock alerts that read the offer a page publishes, with no AI call per check.",
   "engines": { "node": ">=20" },
   "scripts": {
     "compat": "node 01-compat-scan.mjs",
@@ -12,6 +12,9 @@
     "webmcp": "node 04-webmcp.mjs",
     "ask": "node 05-ask-page.mjs",
     "cost": "node 06-notify-cost.mjs",
+    "prices": "node 07-shop-prices.mjs",
+    "week": "node 08-watch-week.mjs",
+    "charts": "node scripts/charts.mjs",
     "demo": "node lib/demo-server.mjs"
   },
   "dependencies": { "puppeteer-core": "^24.0.0" }
