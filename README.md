@@ -3,7 +3,49 @@
 Weekend experiments on an AI-agent-ready browser, using Cloudflare's open-source
 [Kitesurf](https://github.com/cloudflare/kitesurf) engine over the Chrome DevTools Protocol (CDP).
 
-The point of this lab is Notify Me, measured for a phone browser. A cloud Kitesurf check can read a price from schema.org and spend no model tokens. Sending the Galaxy A37 buy page to a model instead would mean about 8.5 lakh tokens of HTML, or about 2,400 tokens of accessibility outline. The 6 Dec 2026 numbers are in [RESULTS.md](RESULTS.md).
+The point of this lab is Notify Me for a phone browser. A cloud Kitesurf check reads the offer and spends no model tokens. The picture from the 6 Dec 2026 run:
+
+<p>
+  <img src="report/notify-cost.svg" width="960" alt="Notify Me used 0 model tokens. The Galaxy A37 outline is 2,396 tokens against 8,54,664 tokens of HTML. The first offer is out of stock; the watch uses the lowest in-stock offer at ₹48,999.">
+</p>
+
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <img src="report/notify/kitesurf-demo-jacket.jpg" width="260" alt="Monsoon Rain Jacket at ₹1,399 with a Notify me below ₹1,500 button">
+      <br>Demo jacket. ₹1,399 from JSON-LD. The below-₹1,500 watch hit. 0 model tokens.
+    </td>
+    <td width="33%" valign="top">
+      <img src="report/notify/kitesurf-galaxy-a37.jpg" width="260" alt="Galaxy A37 5G buy page in a phone-sized Kitesurf viewport, starting at ₹45,999">
+      <br>Galaxy A37 buy page in Kitesurf. Four schema.org offers. The first is out of stock. The watch keeps ₹48,999, in stock.
+    </td>
+    <td width="34%" valign="top">
+      <img src="report/webmcp-shop.png" width="260" alt="Demo Threads shop after an agent added Cushioned Walking Shoes, cart count 1">
+      <br>WebMCP shopper. It called tools instead of reading HTML. Cart total ₹1,799.
+    </td>
+  </tr>
+</table>
+
+The same mobile browser on real homepages. Myntra rendered. Flipkart came back almost empty. Ajio refused the session.
+
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <img src="report/shots/myntra-m.jpg" width="220" alt="Myntra mobile homepage rendered in Kitesurf">
+      <br>Myntra, loaded. 169 controls.
+    </td>
+    <td width="33%" valign="top">
+      <img src="report/shots/flipkart-m.jpg" width="220" alt="Flipkart mobile page with almost no visible content">
+      <br>Flipkart, HTTP 200, 125 characters of text.
+    </td>
+    <td width="34%" valign="top">
+      <img src="report/shots/ajio-m.jpg" width="220" alt="Ajio access denied page">
+      <br>Ajio, HTTP 403.
+    </td>
+  </tr>
+</table>
+
+Full counts, the Chrome comparison, and the offer rule are in [RESULTS.md](RESULTS.md).
 
 | # | Experiment | Question it answers |
 |---|------------|---------------------|

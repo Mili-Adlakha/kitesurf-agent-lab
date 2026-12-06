@@ -4,6 +4,8 @@ Most Kitesurf repos will time a page load. This one asks a question Samsung Inte
 
 Measured 6 Dec 2026. Mobile viewport 412×915, one navigation each, HTTP cache disabled. Token estimates are character counts divided by 4. Kitesurf reports Chrome/145 inside Docker. The comparison browser is headless Chrome/158 on the same Mac, a different version, so the load times are a sample.
 
+<img src="report/notify-cost.svg" width="960" alt="Notify Me used 0 model tokens. The Galaxy A37 outline is 2,396 tokens against 8,54,664 tokens of HTML.">
+
 ## A watch spends no model tokens
 
 The demo jacket was priced at ₹1,399 with one schema.org offer, in stock. The condition was “below ₹1,500”.
