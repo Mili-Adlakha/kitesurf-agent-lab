@@ -3,9 +3,9 @@
 // Usage: node 02-notify-me.mjs [--once] [--interval=30] [--watches=watches.json]
 // Phone alerts: set NTFY_TOPIC (install the ntfy app and subscribe to the same topic).
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { createHash } from "node:crypto";
 import { args, connect, openPage, goto, sleep } from "./lib/browser.mjs";
 import { readPageFacts } from "./lib/offer.mjs";
+import { evaluate, shouldAlert, nextState, notify } from "./lib/watch.mjs";
 import { startDemoServer, demoUrl } from "./lib/demo-server.mjs";
 
 const opts = args();
@@ -27,51 +27,6 @@ await mkdir(".state", { recursive: true });
 await mkdir("report/alerts", { recursive: true });
 const state = JSON.parse(await readFile(STATE_FILE, "utf8").catch(() => "{}"));
 
-// Runs inside the page. See lib/offer.mjs for which offer is chosen.
-
-function evaluate(w, data) {
-  const c = w.condition;
-  switch (c.type) {
-    case "price-below":
-      return { hit: data.price !== null && data.price <= c.value, value: data.price, detail: `price ₹${data.price ?? "?"} (target ₹${c.value}, via ${data.source ?? "none"})` };
-    case "in-stock":
-      return { hit: data.inStock === true, value: data.inStock, detail: data.inStock ? "in stock" : "out of stock" };
-    case "text-appears":
-      return { hit: data.text.toLowerCase().includes(c.text.toLowerCase()), value: null, detail: `"${c.text}"` };
-    case "text-disappears":
-      return { hit: !data.text.toLowerCase().includes(c.text.toLowerCase()), value: null, detail: `"${c.text}" gone` };
-    case "changed": {
-      const hash = createHash("sha256").update(data.text).digest("hex").slice(0, 16);
-      const prev = state[w.name]?.hash;
-      return { hit: !!prev && prev !== hash, value: hash, detail: "page text changed", hash };
-    }
-    default:
-      throw new Error(`Unknown condition ${c.type}`);
-  }
-}
-
-async function notify(w, result, shot) {
-  const msg = `${w.name}: ${result.detail}`;
-  console.log(`  🔔 ALERT ${msg}`);
-  if (process.env.NTFY_TOPIC) {
-    const server = process.env.NTFY_SERVER ?? "https://ntfy.sh";
-    await fetch(`${server}/${encodeURIComponent(process.env.NTFY_TOPIC)}`, {
-      method: "POST",
-      body: msg,
-      headers: { Title: "Notify Me", Click: w.url, Tags: "bell" },
-      signal: AbortSignal.timeout(15_000),
-    }).catch((e) => console.log(`  (ntfy failed: ${e.message})`));
-  }
-  if (process.env.WEBHOOK_URL) {
-    await fetch(process.env.WEBHOOK_URL, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ watch: w.name, url: w.url, ...result, screenshot: shot }),
-      signal: AbortSignal.timeout(15_000),
-    }).catch((e) => console.log(`  (webhook failed: ${e.message})`));
-  }
-}
-
 async function runOnce() {
   const { browser, version } = await connect();
   console.log(`\n[${new Date().toLocaleTimeString()}] checking ${watches.length} watch(es) on ${version}`);
@@ -80,17 +35,16 @@ async function runOnce() {
     try {
       const nav = await goto(page, w.url);
       await sleep(1500);
-      const data = await page.evaluate(readPageFacts);
-      const result = evaluate(w, data);
+      const data = await page.evaluate(readPageFacts, w.match ?? null);
       const prev = state[w.name] ?? {};
+      const result = evaluate(w, data, prev);
       console.log(`  ${result.hit ? "HIT " : "—   "} ${w.name}: ${result.detail}  (${nav.ms} ms)`);
-      // Alert on the transition to true, not on every check while it stays true.
-      if (result.hit && !prev.hit) {
+      if (shouldAlert(result, prev)) {
         const shot = `report/alerts/${w.name.replace(/[^\w-]+/g, "_")}-${Date.now()}.jpg`;
         await page.screenshot({ path: shot, type: "jpeg", quality: 70 }).catch(() => {});
         await notify(w, result, shot);
       }
-      state[w.name] = { hit: result.hit, value: result.value, hash: result.hash ?? prev.hash, checkedAt: new Date().toISOString() };
+      state[w.name] = nextState(result, prev);
     } catch (e) {
       console.log(`  ERR  ${w.name}: ${e.message.split("\n")[0]}`);
     } finally {
