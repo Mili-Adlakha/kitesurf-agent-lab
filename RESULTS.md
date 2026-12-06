@@ -4,7 +4,7 @@ The plain-language story is in [README.md](README.md). This page is the measurem
 
 Measured 6 Dec 2026 on a MacBook, with Kitesurf running locally in its Docker image. Phone-sized viewport (412×915), one visit per page, HTTP cache off. Token counts are estimates: characters divided by 4.
 
-A note on the engine string. Kitesurf answers the DevTools `Browser.getVersion` call with `Chrome/145.0.0.0`, so the JSON files record that string. It is a compatibility label. There is no Chrome inside Kitesurf. The engine is Blitz, Stylo, Boa, Parley and Vello on Cloudflare Workers. Locally, the Docker image runs page JavaScript with V8 (`KITESURF_NATIVE_EVAL=1`). The comparison browser in experiment 4 is real headless Chrome 158.
+A note on the engine string. Kitesurf answers the DevTools `Browser.getVersion` call with `Chrome/145.0.0.0`, so the older JSON files record that string; newer ones record the name from `/json/version`, `Kitesurf/0.0.1`. It is a compatibility label. There is no Chrome inside Kitesurf. The engine is Blitz, Stylo, Boa, Parley and Vello on Cloudflare Workers. Locally, the Docker image runs page JavaScript with V8 (`KITESURF_NATIVE_EVAL=1`). The comparison browser in experiment 4 is real headless Chrome 158.
 
 ## 1. Ten real product pages (`07-shop-prices.mjs`)
 
@@ -54,11 +54,42 @@ Raw data: [`report/watch-week.json`](report/watch-week.json).
 
 10 checks, 0 alerts, 0 AI tokens. Most page loads took 5 to 6 seconds; one took 11. Having an AI read the page outline on each check would have cost about 25,147 tokens to learn that nothing had changed.
 
-## 3. Cost of one watch
+## 3. Plain download against Kitesurf (`10-js-pages.mjs`)
 
-Notify Me reads the offer the page publishes, so a check uses no AI. For comparison, reading the Galaxy A37 page outline once is ~2,396 tokens. Checked every 30 minutes for 30 days (1,440 checks), that is ~3.45 million tokens for one watch. This is calculated from the measured outline, not from a month-long run.
+Raw data: [`report/js-pages.json`](report/js-pages.json). The same reader ran on the downloaded HTML with scripts removed, and on the page after Kitesurf ran it. Only a published schema.org offer counts.
 
-## 4. Kitesurf against headless Chrome, one page (`06-notify-cost.mjs`)
+| Page | Plain download | Kitesurf | Verdict |
+|---|---|---|---|
+| Xiaomi India, Redmi 17 5G | No price | ₹25,999, in stock | Needs a browser |
+| Xiaomi India, Redmi A4 5G | No price | ₹10,999, out of stock | Needs a browser |
+| Xiaomi India, Redmi Note 14 Pro+ 5G | No price | ₹28,999, out of stock | Needs a browser |
+| Samsung.com, Galaxy A37 8/128 | ₹48,999 | ₹48,999, in stock | Download is enough |
+| Samsung.com, Galaxy S26 256 GB | ₹97,999 | ₹97,999, in stock | Download is enough |
+
+Xiaomi's HTML contains a `Product` label with a name and description but no `offers`; the page's JavaScript adds the offer. The Redmi A4 page itself shows a "Notify Me" button in place of the buy button, which agrees with the out-of-stock label.
+
+## 4. Price label against an AI (`11-ai-fallback.mjs`)
+
+Raw data: [`report/ai-fallback.json`](report/ai-fallback.json). Kitesurf opened each page; `gemini-2.5-flash` read the page outline and was asked for the product's price and stock, with an instruction not to guess. Token counts are from the API's `usageMetadata`.
+
+| Page | Price label | Gemini answer | Right? | Tokens (prompt + output) |
+|---|---|---|---|---:|
+| Samsung.com, Galaxy A37 8/128 | ₹48,999, in stock | ₹45,999, out of stock | Wrong: used a bank-offer banner | 3,688 (3,632 + 56) |
+| Amazon.in, Galaxy A37 8/128 | none | ₹39,990, in stock | Right: page text says "Without Exchange ₹39,990.00" | 6,573 (6,515 + 58) |
+| Xiaomi India, Redmi 17 5G | ₹25,999, in stock | ₹25,999 | Right | 2,122 (2,069 + 53) |
+| OnePlus India, OnePlus 15 | none | not found | Correctly declined | 4,732 (4,686 + 46) |
+
+Real token use was 1.3 to 1.6 times the characters ÷ 4 estimate of the outline alone, because the prompt adds instructions and the model adds output.
+
+## 5. Cost of one watch
+
+Reading the label: 0 AI tokens per check. Asking Gemini to read the Galaxy A37 page: 3,688 tokens per check (measured). Checked every 30 minutes for 30 days (1,440 checks), that is about 5.31 million tokens for one watch. The month is calculated from one measured check, not from a month-long run.
+
+## 6. A day of real watches (`09-real-watch.mjs`)
+
+Raw data: [`report/real-watch.json`](report/real-watch.json), updated after every round. Three watches on Samsung India, every 30 minutes: Galaxy A37 8/128 under ₹45,000, Galaxy S26 256 GB under ₹90,000, Galaxy Buds4 Pro White back in stock. The chart in the README is drawn from whatever rounds have completed.
+
+## 7. Kitesurf against headless Chrome, one page (`06-notify-cost.mjs`)
 
 Raw data: [`report/notify-cost.json`](report/notify-cost.json).
 
@@ -74,7 +105,7 @@ On a laptop, Chrome loaded this page faster. That is one sample with different e
 
 ![Galaxy A37 buy page as Kitesurf rendered it](report/notify/kitesurf-galaxy-a37.jpg)
 
-## 5. Earlier experiments
+## 8. Earlier experiments
 
 - **Homepages (`01-compat-scan.mjs`).** 15 Indian homepages on a phone-sized screen: 8 opened (including Samsung India, Myntra, Amazon.in, Swiggy), 2 nearly blank (Flipkart, Times of India), 4 refused (AJIO, Nykaa, IRCTC, NDTV), 1 failed (MakeMyTrip). See [`report/compat.html`](report/compat.html).
 - **Page outline (`03-agent-snapshot.mjs`).** On the sample shop, the outline was 372 tokens against 2,578 for the HTML, with 26 clickable references.

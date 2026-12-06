@@ -1,169 +1,211 @@
 # Notify Me, powered by Kitesurf
 
-**A price-drop and back-in-stock alert that keeps working after you close the page, tested on real Samsung India product pages.**
+**A price-drop and back-in-stock alert that keeps working after you close the page, tested on real product pages from Samsung, Xiaomi, Amazon, Flipkart and others.**
 
-![Notify Me in three steps: you tap Notify me, Kitesurf checks the shop in the cloud, your phone buzzes once. 6 of 6 Samsung India pages gave the price with no AI. 2 alerts in 8 checks. 0 AI tokens per check.](docs/hero.svg)
+![A week of the sample jacket's price, opened by Kitesurf each day. The watch alerts on day 4 at ₹1,499 and day 8 at ₹1,449, and stays quiet otherwise.](docs/notify-demo.gif)
 
-**Contents:** [In one minute](#in-one-minute) · [What Kitesurf is](#what-kitesurf-is) · [Why it helps](#why-it-helps) · [What we built](#what-we-built-notify-me) · [Experiment 1: real pages](#experiment-1-can-it-read-real-prices) · [Experiment 2: a week of checks](#experiment-2-a-week-of-checks) · [Experiment 3: cost](#experiment-3-what-a-check-costs) · [Where it fails](#where-it-does-not-work-yet) · [What we learned](#what-we-learned) · [Try it](#try-it-yourself)
+<sub>Every frame above was rendered by Kitesurf: the product page, and the storyboard around it.</sub>
+
+![Notify Me in three steps: you tap Notify me, Kitesurf checks the shop in the cloud, your phone buzzes once.](docs/hero.svg)
+
+**Contents:** [In one minute](#in-one-minute) · [For Samsung Internet](#what-this-means-for-a-browser-like-samsung-internet) · [What Kitesurf is](#what-kitesurf-is) · [How it uses zero AI](#how-can-a-check-use-zero-ai) · [When a browser is needed](#when-do-you-need-a-browser) · [Real pages](#experiment-real-product-pages) · [AI instead?](#experiment-what-if-you-ask-an-ai) · [Cost](#what-a-check-costs) · [Watching for real](#experiment-watching-for-real) · [What we learned](#what-we-learned) · [FAQ](#faq) · [Try it](#try-it-yourself)
 
 ## In one minute
 
-- **Kitesurf** is a new web browser from Cloudflare that runs in the cloud instead of on your phone or laptop. Programs can use it to open web pages the way a person would.
-- **Notify Me** is the button you see on shopping sites: *"tell me when this gets cheaper"* or *"tell me when it's back in stock"*. For that button to work, something has to keep checking the page after you leave. Kitesurf can do that checking.
-- **What we did:** we built a small Notify Me checker on Kitesurf and pointed it at 10 real product pages (Samsung.com, Flipkart, Amazon, Croma, Reliance Digital). We also ran a week of price checks on a sample page and watched the alerts fire.
-- **What we found:** every Samsung.com page we tried told us the exact price and stock with **no AI involved**, so a check costs nothing in AI usage. Other shops blocked us or gave confusing data, and one Samsung page has a trap that would send you the wrong price (details below).
+- **Kitesurf** is a new, experimental web browser from Cloudflare that runs in the cloud instead of on your phone. Programs can use it to open web pages the way a person would.
+- **Notify Me** is the button on shopping sites that says *"tell me when this gets cheaper"* or *"tell me when it's back in stock"*. For it to work, something has to keep checking the page after you leave. We built that checker on Kitesurf.
+- **How it can be free:** most big shops hide a machine-readable price label inside each product page. The checker reads that label and compares two numbers. No AI is involved, so a check costs **0 AI tokens**.
+- **What we tested, for real:** 14 product pages across 7 shops, a week of price changes, an AI comparison using real Gemini token counts, and a day of half-hourly watches on Samsung.com.
+- **The honest results:**
+  - The price label was right every time it existed.
+  - Some shops block automated browsers.
+  - Some pages only show the price after their JavaScript runs, and that is where Kitesurf is needed.
+  - Asking an AI costs 2,000 to 6,600 tokens a check and got one of four answers wrong.
+
+> ### What this means for a browser like Samsung Internet
+> - **Alerts that don't need the tab open.** The shopper taps once; checking happens in the cloud, and the phone only wakes up for a real change.
+> - **Nearly free at scale.** Reading a page's price label costs no AI. Asking an AI to read the page instead would be about 5.3 million tokens per watch per month.
+> - **Start where the data is clean.** Samsung.com and Xiaomi India published accurate labels on every page we tried (OnePlus did not). Marketplaces were harder: some blocked us, and some gave wrong-model data.
+> - **Keep AI as a fallback**, for the few pages that have no label.
 
 ## What Kitesurf is
 
 ![Your code talks to Kitesurf over the Chrome DevTools Protocol. Kitesurf reads HTML, applies CSS, runs JavaScript and paints pages on Cloudflare Workers, without Chrome.](docs/kitesurf.svg)
 
-A normal web browser, like Chrome or Samsung Internet, is a big program on your device. When companies want a computer to open web pages automatically (to test a site, take a screenshot, or check a price), they usually run Chrome on a server. That works, but each copy of Chrome is heavy: it needs its own machine or container, memory, updates, and someone to look after it.
+A normal browser like Chrome or Samsung Internet is a big program on your device. When companies want a computer to open web pages automatically (to test a site, take a screenshot, or check a price), they usually run copies of Chrome on servers. Each copy is heavy: it needs a machine or container, memory, updates, and someone to keep it running.
 
-[Kitesurf](https://github.com/cloudflare/kitesurf) takes a different approach. It is a browser engine that Cloudflare built to run directly on its global network (Cloudflare Workers). There is no Chrome inside it. It reads the page, applies the styling, runs the page's JavaScript and draws it, using open-source parts from the Rust and Servo world. Tools that already know how to control Chrome (Puppeteer, Playwright, and AI agents) can control Kitesurf the same way, because it speaks the same control language: the Chrome DevTools Protocol.
+[Kitesurf](https://github.com/cloudflare/kitesurf) is a browser engine Cloudflare built to run directly on its network (Cloudflare Workers), with **no Chrome inside**. It reads the page, applies the styling, runs the page's JavaScript and draws it, using open-source parts from the Rust and Servo world. Existing tools that control Chrome (Puppeteer, Playwright, AI agents) can control Kitesurf the same way, because it speaks the same control language, the Chrome DevTools Protocol.
 
-It is open source (Apache-2.0) and **experimental**. Cloudflare's own docs say it has no login protection and is not a hardened sandbox, so you should only point it at sites you trust.
-
-## Why it helps
-
-| | Running Chrome on a server | Kitesurf |
+| | Running Chrome on servers | Kitesurf |
 |---|---|---|
 | What runs | A full Chrome per job, on a machine or container | A small engine on Cloudflare's network |
-| Starting up | Seconds, plus a machine to keep warm | Under a second for the local Docker image |
+| Starting up | Seconds, plus machines kept warm | Under a second for the local Docker image |
 | Isolation | You set it up | Every page gets its own isolated worker |
 | Existing tools | Puppeteer, Playwright | The same tools, unchanged |
 | Looking after it | Updates, crashes, scaling | Runs on Cloudflare's platform |
 
-For **Notify Me**, that matters because the job is many small, boring checks: thousands of shoppers, each watching one product, each page opened every half hour, almost always to learn that nothing changed. A lightweight, isolated browser that runs next to the data and needs no fleet of Chrome machines suits that pattern.
+Kitesurf is open source (Apache-2.0) and **experimental**. Cloudflare's docs say it has no built-in login protection and the local version is not a hardened sandbox. It is also **not faster than Chrome on a laptop**: in our one side-by-side test, Chrome loaded the Galaxy A37 page in 1.8 s and Kitesurf in 5.2 s. Its advantages are the ones in the table above, not raw speed.
 
-Kitesurf is **not** faster than Chrome on a laptop. On our one side-by-side test, Chrome loaded the Galaxy A37 page in 1.8 seconds and Kitesurf in 5.2. Its advantages are the ones in the table above, not raw speed.
+## How can a check use zero AI?
 
-## What we built: Notify Me
+![The Galaxy A37 page shows ₹48,999 in stock. Hidden in the same page is a label with price 48999 and availability InStock. The watch compares 48,999 with 45,000 and stays quiet, using no AI.](docs/how-it-works.svg)
 
-The idea, from the shopper's side:
+Besides what you see, most big shop pages carry a small label written for computers. Search engines use it to show prices in shopping results. It follows a public standard, [schema.org](https://schema.org/Offer), so the field names are always the same: `price`, `priceCurrency`, `availability`. The label above is copied from Samsung's real Galaxy A37 page.
 
-1. On a product page, tap **Notify me** and pick a line: *"below ₹45,000"*, or *"back in stock"*.
-2. Close the page. Lock your phone.
-3. Your phone buzzes **once**, when the price crosses the line or the item comes back. Not every half hour, and not again while it stays low.
+So each check is ordinary code, not AI:
 
-Behind the scenes:
+1. Kitesurf opens the page.
+2. The code finds the label for the exact model you chose.
+3. It reads the price and stock.
+4. It compares them with your condition: *is 48,999 below 45,000?*
+5. When the answer flips from no to yes, it sends one alert.
 
-```mermaid
-sequenceDiagram
-    participant You as Your phone
-    participant NM as Notify Me service
-    participant K as Kitesurf (in the cloud)
-    participant Shop as Shop's product page
-    You->>NM: Notify me if Galaxy A37 8/128 drops below ₹45,000
-    loop every 30 minutes
-        NM->>K: Open this page
-        K->>Shop: Load it like a phone would
-        Shop-->>K: Page, including its published price data
-        K-->>NM: ₹48,999, in stock, for the A37 8/128
-        Note over NM: Above the line, so stay quiet
-    end
-    Note over NM: Days later the price drops to ₹44,999
-    NM-->>You: Galaxy A37 8/128 is now ₹44,999
-```
+AI is useful when a computer has to *understand* messy content. A labelled price has nothing to understand; it's like reading a barcode instead of asking someone to describe the shelf. When a page has **no** label, the checker refuses to guess, and that is the job for an AI fallback ([tested below](#experiment-what-if-you-ask-an-ai)).
 
-**How it reads the price without an AI.** Most good shop pages carry a hidden, machine-readable label describing the product: model, price, and whether it's in stock (this is called [schema.org](https://schema.org/Offer) product data, and search engines use it for shopping results). The checker reads that label. It only falls back to scanning the visible text if there's no label, and it marks that result as a **guess** that never triggers an alert on its own.
+## When do you need a browser?
 
-**It remembers the exact model.** One page often sells several models. The checker stores which model you tapped and ignores the rest. That turned out to matter a lot (see the S26 trap below).
+If the label is in the page the shop sends, a plain download (no browser at all) could read it. So we tested that directly: the same price reader, run on a plain download of each page and on the page after Kitesurf ran its JavaScript.
 
-**It alerts once.** It sends an alert only when the condition first becomes true. It stays quiet while the price stays low, and is ready again after the price goes back up.
+![Xiaomi India: plain download finds no price, Kitesurf finds ₹25,999, ₹10,999 and ₹28,999. Samsung.com: both find ₹48,999 and ₹97,999.](docs/js-pages.svg)
 
-The alert itself goes to your phone through [ntfy](https://ntfy.sh) (a free push-notification app) or to any web address you choose.
+**Xiaomi India sends a product label with no price in it, then fills the price in with JavaScript.** A plain download sees nothing; Kitesurf runs the page and reads ₹25,999 from the finished label, still with no AI. Samsung.com puts the price straight into the page, so a download works there too.
 
-## Experiment 1: can it read real prices?
+That is Kitesurf's real job in Notify Me: one checker that works on both kinds of page, plus screenshots and pages that AI agents need to operate.
 
-We opened 10 real product pages once each in Kitesurf, at phone size, on 6 December 2026. Five were the **same phone** (Galaxy A37 5G, 8 GB / 128 GB) at five Indian shops. The other five were Samsung India buy pages for different products.
+<table>
+<tr>
+<td align="center"><img src="report/js-pages/mi-redmi-17.jpg" width="220" alt="Xiaomi Redmi 17 5G buy page rendered by Kitesurf, price ₹25,999 at the bottom"><br><sub>Redmi 17 5G: the ₹25,999 only exists after JavaScript runs</sub></td>
+<td align="center"><img src="report/js-pages/mi-redmi-a4.jpg" width="220" alt="Xiaomi Redmi A4 5G page rendered by Kitesurf, with Xiaomi's own Notify Me button"><br><sub>Redmi A4: out of stock, and Xiaomi's own page shows a <b>Notify Me</b> button</sub></td>
+<td align="center"><img src="report/shops/samsung-a37.jpg" width="220" alt="Samsung Galaxy A37 buy page rendered by Kitesurf"><br><sub>Galaxy A37: price is in the page Samsung sends</sub></td>
+</tr>
+</table>
 
-![Results for 10 real product pages. Samsung.com: price with no AI on all six pages. Flipkart: data for the wrong model. Amazon: only a wrong text guess. Croma and Reliance Digital: refused the visit.](docs/real-pages.svg)
+## Experiment: real product pages
 
-**Samsung.com was 6 for 6.** Every Samsung India page published a clean price and stock status for each model and colour. Notify Me could watch any of them with zero AI.
+We opened 10 real product pages once each, at phone size, on 6 December 2026. Five were the **same phone** (Galaxy A37 5G, 8 GB / 128 GB) at five Indian shops; five were Samsung India buy pages.
 
-**The other shops were harder:**
+![Results for 10 real product pages. Samsung.com: price with no AI on all six pages. Flipkart: wrong model. Amazon: only a wrong text guess. Croma and Reliance Digital: refused the visit.](docs/real-pages.svg)
 
-- **Flipkart's** link was for the 128 GB phone, but the page's product data described the 256 GB version at ₹53,999, and the page itself came back nearly blank. A careless checker would have reported the wrong phone's price.
-- **Amazon** published no product data. The only rupee figure the text fallback found was "₹500", which is not the price of a phone. That's why text guesses never trigger alerts.
-- **Croma** and **Reliance Digital** refused the visit outright (HTTP 403, "forbidden"), as they would for most automated browsers.
+- **Samsung.com was 6 for 6**: a clean price and stock status for every model and colour.
+- **Flipkart's** link was for the 128 GB phone, but its label described the 256 GB version at ₹53,999, and the page came back nearly blank.
+- **Amazon** has no label. The only rupee figure the text fallback found was "₹500", which is why text guesses never trigger alerts.
+- **Croma** and **Reliance Digital** refused the visit (HTTP 403).
 
 ### The S26 trap
 
 ![The Galaxy S26 page lists 15 prices across three phones. The cheapest is the S26 FE at ₹79,999. The S26 256 GB the shopper picked is ₹97,999.](docs/s26-trap.svg)
 
-Samsung's Galaxy S26 page sells three phones on one page: the S26, the S26+, and the S26 FE. If a checker just takes "the cheapest price on the page", it reports **₹79,999**. That's the S26 FE, a different phone. The S26 the shopper actually tapped costs **₹97,999**. If the watch was set to "below ₹90,000", the shopper would get an alert for the wrong phone, ₹18,000 off.
+Samsung's Galaxy S26 page sells three phones on one page. Taking "the cheapest price on the page" gives **₹79,999**, but that's the S26 FE. The S26 the shopper tapped is **₹97,999**. A watch set to "below ₹90,000" would fire for the wrong phone. Our first version made exactly this mistake. Now every watch stores the exact model and ignores the rest.
 
-Our first version of the checker made exactly this mistake. The fix is the "remembers the exact model" rule above. Any real Notify Me needs it.
+## Experiment: what if you ask an AI?
 
-<table>
-<tr>
-<td align="center"><img src="report/shops/samsung-a37.jpg" width="220" alt="Samsung.com Galaxy A37 buy page in Kitesurf"><br><sub>Galaxy A37: ₹48,999, read from the page data</sub></td>
-<td align="center"><img src="report/shops/samsung-s26.jpg" width="220" alt="Samsung.com Galaxy S26 buy page in Kitesurf"><br><sub>Galaxy S26 page: three phones on one page</sub></td>
-<td align="center"><img src="report/shops/flipkart-a37.jpg" width="220" alt="Flipkart product page, nearly blank in Kitesurf"><br><sub>Flipkart: nearly blank page</sub></td>
-</tr>
-</table>
+To see what the AI route really costs, Kitesurf opened four pages and Google's Gemini (`gemini-2.5-flash`) read each page's outline and answered *"what is the price of this product, and is it in stock?"* The token counts are the ones Gemini's API reported, not estimates.
 
-<sub>Screenshots are what Kitesurf itself drew, at phone size.</sub>
+![Price label against Gemini on four pages. Samsung: label ₹48,999 in stock, AI said ₹45,999 out of stock (wrong), 3,688 tokens. Amazon: no label, AI ₹39,990 in stock (right), 6,573 tokens. Xiaomi: both ₹25,999, 2,122 tokens. OnePlus: no label, AI said not found, 4,732 tokens.](docs/ai-fallback.svg)
 
-## Experiment 2: a week of checks
+- On **Samsung**, the AI picked up a "starting at ₹45,999 with bank discount" banner and said the phone was out of stock. Both were wrong; the label was right.
+- On **Amazon**, where there's no label, the AI found the right price (₹39,990, checked against the page text). Here AI is genuinely useful.
+- On **OnePlus**, the page shows no price at all, and the AI correctly said so instead of guessing.
 
-Real prices rarely move during a test, so we also used a **sample product page** that we control: a rain jacket on a made-up shop. Before each check, a script set that day's price. The watch was *"tell me if it's ₹1,500 or less"*.
+So the sensible design is **label first, AI only as a fallback**: free and accurate where a label exists, and an AI call only for the pages that need one.
 
-![A week of price checks: the price goes 1,899, 1,899, 1,749, 1,499 (alert), 1,399, 1,399, 1,599, 1,449 (alert). Two alerts in eight checks, no repeats, zero AI tokens.](docs/week.svg)
+## What a check costs
 
-- **Day 4** the price dropped to ₹1,499: **alert sent**.
-- **Days 5 and 6** it stayed low: **no repeat alerts**. Nobody wants the same alert every half hour.
-- **Day 7** it went back up to ₹1,599, so the watch reset.
-- **Day 8** it dropped again to ₹1,449: **alert sent**.
+![Measured Gemini tokens per page: Samsung 3,688, Amazon 6,573, Xiaomi 2,122, OnePlus 4,732. The price label: 0. One watch every 30 minutes for a month: 0 tokens with the label, 5.31 million if an AI read the Galaxy A37 page each time.](docs/cost.svg)
 
-Instead of pushing to a phone, we captured the alerts so we could show exactly what was sent:
+AI services bill by the **token**, roughly four characters of text. Reading the label costs nothing; asking Gemini to read the Galaxy A37 page cost 3,688 tokens. Checked every 30 minutes for a month, that's about **5.3 million tokens for one shopper watching one phone**. Millions of shoppers make the AI-only approach unaffordable, while the label approach stays at zero.
 
-![The notification the phone receives: Sample jacket below ₹1,500, price ₹1,499.](docs/alert.svg)
+## Experiment: watching for real
+
+**A sample week.** Real prices rarely move during a test, so we used a sample product page we control and changed its price before each check. The watch fired exactly twice, once per drop below ₹1,500, and never repeated itself while the price stayed low. That's the animation at the top of this page.
+
+![A week of price checks: 1,899, 1,899, 1,749, 1,499 (alert), 1,399, 1,399, 1,599, 1,449 (alert).](docs/week.svg)
+
+<details>
+<summary><b>What the phone receives, and the sample page explained</b></summary>
+
+![The notification: Sample jacket below ₹1,500, price ₹1,499.](docs/alert.svg)
 
 <table>
 <tr>
 <td width="250"><img src="report/notify/kitesurf-demo-jacket.jpg" width="240" alt="Sample shop page: Monsoon Rain Jacket at ₹1,399 with a Notify me below ₹1,500 button"></td>
 <td>
 
-**The sample page, as Kitesurf saw it.** It's labelled as a sample so nobody mistakes it for a shop. From top to bottom:
+The sample page is labelled as a sample so nobody mistakes it for a shop.
 
 - **₹1,399** is the price the watch reads (₹2,999 is the crossed-out original).
 - **Notify me below ₹1,500** is the button a shopper taps.
-- The **green note** explains that the price is already under the line, so a new watch would alert on the first check.
-- The three boxes at the bottom are the whole idea: the price, the alert line, and **0 AI tokens** used to check it.
+- The **green note** explains that the price is already under the line, so a new watch alerts on its first check.
+- The three boxes are the whole idea: the price, the alert line, and **0 AI tokens**.
 
 </td>
 </tr>
 </table>
+</details>
 
-We also ran **two real watches on Samsung.com**, five checks each: *"Galaxy A37 8/128 under ₹45,000"* and *"Galaxy Buds4 Pro (White) back in stock"*. The A37 stayed at ₹48,999 and the Buds stayed sold out, so both watches correctly stayed silent: 10 checks, 0 false alarms, 0 AI tokens.
+**A day on Samsung.com.** Three real watches, checked by Kitesurf every 30 minutes: *Galaxy A37 8/128 under ₹45,000*, *Galaxy S26 256 GB under ₹90,000*, and *Galaxy Buds4 Pro (White) back in stock*.
 
-## Experiment 3: what a check costs
+![A real watch every 30 minutes on three Samsung India products.](docs/day-watch.svg)
 
-AI services charge by the **token**, roughly four characters of text. If an AI agent had to read a product page to find the price, every check would cost tokens. Notify Me doesn't ask an AI. It reads the price label the page already publishes.
-
-![AI tokens to read one Samsung page: 2,138 to 3,341. Notify Me: 0. One watch checked every 30 minutes for a month: 0 tokens with Notify Me, about 3.45 million if an AI read the Galaxy A37 page each time.](docs/cost.svg)
-
-Those AI figures use a **short outline** of each page, which is already the cheap option. Sending the full page code instead is far worse: the Galaxy A37 page's HTML is about **8.5 lakh tokens**, around 357 times the outline.
-
-Scale it up: one shopper watching one phone for a month is ~3.45 million tokens if an AI does the reading. Millions of shoppers make that unaffordable. With Notify Me reading the published price, the AI cost stays at zero however many people tap the button. An AI is only worth calling for the rare page with no price label.
+The chart is drawn from [`report/real-watch.json`](report/real-watch.json), which the run updates after every round.
 
 ## Where it does not work yet
 
-Before trying product pages, we opened 15 popular Indian homepages in Kitesurf at phone size:
+<details>
+<summary><b>15 popular Indian homepages in Kitesurf: 8 opened, 2 nearly blank, 4 refused, 1 failed</b></summary>
 
 ![15 Indian homepages: 8 opened, 2 nearly blank, 4 refused, 1 failed.](docs/sites.svg)
 
-A watch can only run where the browser is allowed in and the page states a real price. Today that rules out sites that block automated visitors (AJIO, Nykaa, IRCTC, NDTV, Croma, Reliance Digital) and sites that render almost nothing in Kitesurf yet (Flipkart). Kitesurf is experimental, so the rendering side of this list may improve; the blocking side is up to each shop.
+A watch can only run where the browser is allowed in and the page states a price. Today that rules out sites that block automated visitors (AJIO, Nykaa, IRCTC, NDTV, Croma, Reliance Digital) and pages that render almost nothing in Kitesurf yet (Flipkart).
+</details>
 
 ## What we learned
 
-1. **Use the price the shop publishes.** When a page carries proper product data, as all of Samsung.com does, a price watch needs no AI at all.
-2. **Always pin the exact model.** Product pages sell several models and sizes. "Cheapest price on the page" gave an answer ₹18,000 off on the Galaxy S26 page.
+1. **Read the label the shop publishes.** Where a label existed, it was right every time, and it costs no AI.
+2. **Always pin the exact model.** "Cheapest price on the page" was ₹18,000 off on the Galaxy S26 page.
 3. **Never alert on a guess.** A rupee figure scraped from text ("₹500" on Amazon) is not a price.
-4. **Alert once per crossing.** Repeating an alert while the price stays low trains people to ignore it.
-5. **Many shops block automated browsers.** Notify Me works best on sites that cooperate, such as a brand's own store. For a browser maker, that's the place to start.
-6. **Kitesurf's strength is scale and simplicity, not speed.** It was slower than Chrome on a laptop, but needs no Chrome fleet and isolates every page.
+4. **Alert once per crossing.** Repeating alerts while the price stays low teaches people to ignore them.
+5. **Some pages need a real browser.** Xiaomi India only fills in its price with JavaScript; a plain download misses it.
+6. **AI is a fallback, not the engine.** It cost 2,122 to 6,573 tokens per check and was wrong on one of four pages.
+7. **Many shops block automated browsers.** Brand stores cooperated best. For a browser maker, that's the place to start.
+
+## FAQ
+
+<details>
+<summary><b>Is Kitesurf just Chrome?</b></summary>
+
+No. It identifies itself as `Kitesurf/0.0.1`. For compatibility it reports a Chrome-like version string to tools, but there is no Chrome inside: it's built from Blitz, Stylo, Boa, Parley and Vello, and runs on Cloudflare Workers. Locally, the Docker image runs page JavaScript with V8 for speed.
+</details>
+
+<details>
+<summary><b>If there's no AI, how does it know the price?</b></summary>
+
+The page carries a schema.org label with `price` and `availability` fields. The checker reads those fields and does a plain number comparison. See [How can a check use zero AI?](#how-can-a-check-use-zero-ai)
+</details>
+
+<details>
+<summary><b>Why use a browser if a download can read Samsung's price?</b></summary>
+
+Because not every shop is like Samsung. Xiaomi India's price only appears after JavaScript runs, and a download misses it. A browser handles both kinds of page with one checker, and can also take screenshots for the alert.
+</details>
+
+<details>
+<summary><b>Why did Flipkart, Croma and others fail?</b></summary>
+
+Croma, Reliance Digital, AJIO, Nykaa, IRCTC and NDTV refused automated visits (HTTP 403). Flipkart rendered almost nothing in Kitesurf and its label described a different model. These are site policies and engine maturity, not something the checker can fix.
+</details>
+
+<details>
+<summary><b>Are these numbers real?</b></summary>
+
+Yes. Every number comes from the JSON files in [`report/`](report), written by the scripts in this repo. We re-ran the product-page experiment and got identical prices, and cross-checked Samsung's prices with a plain download. AI token counts are Gemini's own usage reports. Prices are what the shops published on 6 December 2026 and will change.
+</details>
+
+<details>
+<summary><b>Is it safe to run?</b></summary>
+
+Only point a local Kitesurf at sites you trust. Its docs say the local version is not a hardened sandbox and has no login protection, so don't expose its port to a network.
+</details>
 
 ## Try it yourself
 
@@ -177,31 +219,37 @@ docker run --rm -p 127.0.0.1:8787:8787 --add-host=host.docker.internal:host-gate
 npm install
 export DEMO_HOST=host.docker.internal
 
-npm run prices                      # Experiment 1: read 10 real product pages
-npm run week                        # Experiment 2: the sample week, then real Samsung watches
-npm run watch -- --once             # check the watches in watches.json once
-npm run charts                      # redraw the images in docs/ from your results
+npm run prices                        # 10 real product pages
+npm run js                            # plain download vs Kitesurf
+GEMINI_API_KEY=... npm run ai         # label vs AI, with real token counts
+npm run week                          # the sample week, plus real Samsung watches
+npm run day -- --hours=24             # half-hourly real watches (leave it running)
+npm run watch -- --once               # check the watches in watches.json once
+npm run charts && npm run gif         # redraw docs/ from your own results
 ```
 
-To get alerts on your phone, install the [ntfy app](https://ntfy.sh), subscribe to a hard-to-guess topic name, then run `NTFY_TOPIC=your-topic npm run watch`. It checks every 30 minutes. To watch a real product, copy one of the Samsung examples in [`watches.json`](watches.json), set `"enabled": true`, and set the model name and price you want.
+To get alerts on your phone, install the [ntfy app](https://ntfy.sh), subscribe to a hard-to-guess topic name, and run `NTFY_TOPIC=your-topic npm run watch` (it checks every 30 minutes). To watch a real product, copy a Samsung example in [`watches.json`](watches.json), set `"enabled": true`, and set your model and price.
 
-Only point this at sites you trust. Kitesurf running on your own machine is not a locked-down sandbox.
-
-## What's in this repo
+<details>
+<summary><b>What's in this repo</b></summary>
 
 | File | What it does |
 |---|---|
 | [`02-notify-me.mjs`](02-notify-me.mjs) | The Notify Me watcher: checks each watch, alerts once, remembers state |
-| [`lib/offer.mjs`](lib/offer.mjs) | Reads price and stock from the page's product data, for the exact model |
+| [`lib/offer.mjs`](lib/offer.mjs) | Reads price and stock from the page's label, for the exact model |
 | [`lib/watch.mjs`](lib/watch.mjs) | Decides when to alert, and sends the alert (ntfy or webhook) |
-| [`07-shop-prices.mjs`](07-shop-prices.mjs) | Experiment 1: 10 real product pages |
-| [`08-watch-week.mjs`](08-watch-week.mjs) | Experiment 2: the sample week and the real Samsung watches |
-| [`06-notify-cost.mjs`](06-notify-cost.mjs) | One page in Kitesurf vs Chrome: load time and token sizes |
+| [`07-shop-prices.mjs`](07-shop-prices.mjs) | 10 real product pages |
+| [`08-watch-week.mjs`](08-watch-week.mjs) | The sample week and short real watches |
+| [`09-real-watch.mjs`](09-real-watch.mjs) | Half-hourly real watches over a day |
+| [`10-js-pages.mjs`](10-js-pages.mjs) | Plain download vs Kitesurf on the same pages |
+| [`11-ai-fallback.mjs`](11-ai-fallback.mjs) | Label vs Gemini, with Gemini's reported token counts |
+| [`06-notify-cost.mjs`](06-notify-cost.mjs) | One page in Kitesurf vs Chrome: load time and page sizes |
 | [`demo/product.html`](demo/product.html) | The sample jacket page |
-| [`scripts/charts.mjs`](scripts/charts.mjs) | Draws every image in `docs/` from the measured results |
+| [`scripts/charts.mjs`](scripts/charts.mjs), [`scripts/demo-gif.mjs`](scripts/demo-gif.mjs) | Draw every image in `docs/` from the measured results |
 | [`report/`](report) | Raw results (JSON) and screenshots |
-| `01`, `03`, `04`, `05` | Earlier experiments: opening homepages, page outlines, WebMCP shopping, asking Gemini about a page |
+| `01`, `03`, `04`, `05` | Earlier experiments: homepages, page outlines, WebMCP shopping, asking Gemini about a page |
 
-Every number on this page comes from the JSON files in [`report/`](report). The detailed tables are in [RESULTS.md](RESULTS.md).
+Detailed tables are in [RESULTS.md](RESULTS.md).
+</details>
 
-<sub>Kitesurf is a Cloudflare project ([github.com/cloudflare/kitesurf](https://github.com/cloudflare/kitesurf)). This repo is an independent experiment and is not affiliated with Cloudflare, Samsung, or the shops tested. Prices are what the shops published on 6 December 2026 and will have changed.</sub>
+<sub>Kitesurf is a Cloudflare project ([github.com/cloudflare/kitesurf](https://github.com/cloudflare/kitesurf)). This repo is an independent experiment, not affiliated with Cloudflare, Samsung, Xiaomi, or the shops tested.</sub>
