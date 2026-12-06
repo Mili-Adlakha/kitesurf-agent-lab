@@ -1,0 +1,118 @@
+{
+  "question": "What does asking an AI for the price cost, and is the answer right?",
+  "engine": "Kitesurf/0.0.1",
+  "model": "gemini-2.5-flash",
+  "measuredAt": "2026-12-06T16:51:16.471Z",
+  "results": [
+    {
+      "id": "samsung-a37",
+      "shop": "Samsung.com",
+      "product": "Galaxy A37 5G, 8 GB RAM, 128 GB",
+      "url": "https://www.samsung.com/in/smartphones/galaxy-a37/buy/",
+      "match": {
+        "name": "A37 5G 8 GB | 128 GB"
+      },
+      "truth": "Label: ₹48,999, in stock",
+      "label": {
+        "price": 48999,
+        "inStock": true,
+        "aiTokens": 0
+      },
+      "outlineEstimate": 2396,
+      "ai": {
+        "ms": 690,
+        "answer": {
+          "found": true,
+          "priceInr": 45999,
+          "inStock": false,
+          "evidence": "Limited period offer : Starting at ₹ 45999 with instant bank discount"
+        },
+        "promptTokens": 3632,
+        "outputTokens": 56,
+        "totalTokens": 3688
+      },
+      "httpStatus": 200
+    },
+    {
+      "id": "amazon-a37",
+      "shop": "Amazon.in",
+      "product": "Samsung Galaxy A37 5G, 8 GB RAM, 128 GB",
+      "url": "https://www.amazon.in/dp/B0GS1DDQXH",
+      "match": {
+        "name": "128GB"
+      },
+      "truth": "No label on the page",
+      "label": {
+        "price": null,
+        "inStock": null,
+        "aiTokens": 0
+      },
+      "outlineEstimate": 4026,
+      "ai": {
+        "ms": 674,
+        "answer": {
+          "found": true,
+          "priceInr": 39990,
+          "inStock": true,
+          "evidence": "₹39,990.00 with 27 percent savings"
+        },
+        "promptTokens": 6515,
+        "outputTokens": 58,
+        "totalTokens": 6573
+      },
+      "httpStatus": 200
+    },
+    {
+      "id": "mi-redmi-17",
+      "shop": "Xiaomi India",
+      "product": "Redmi 17 5G",
+      "url": "https://www.mi.com/in/product/redmi-17-5g/buy/",
+      "truth": "Label (after JavaScript): ₹25,999, in stock",
+      "label": {
+        "price": 25999,
+        "inStock": true,
+        "aiTokens": 0
+      },
+      "outlineEstimate": 1678,
+      "ai": {
+        "ms": 2205,
+        "answer": {
+          "found": true,
+          "priceInr": 25999,
+          "inStock": null,
+          "evidence": "Current Price ₹25999.00"
+        },
+        "promptTokens": 2069,
+        "outputTokens": 53,
+        "totalTokens": 2122
+      },
+      "httpStatus": 200
+    },
+    {
+      "id": "oneplus-15",
+      "shop": "OnePlus India",
+      "product": "OnePlus 15",
+      "url": "https://www.oneplus.in/15",
+      "truth": "No label and no rupee price in the page text",
+      "label": {
+        "price": null,
+        "inStock": null,
+        "aiTokens": 0
+      },
+      "outlineEstimate": 3732,
+      "ai": {
+        "ms": 1251,
+        "answer": {
+          "found": false,
+          "priceInr": null,
+          "inStock": null,
+          "evidence": "the page does not clearly state this product's current price"
+        },
+        "promptTokens": 4686,
+        "outputTokens": 46,
+        "totalTokens": 4732
+      },
+      "httpStatus": 200
+    }
+  ]
+}
