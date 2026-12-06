@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo Threads — WebMCP demo store</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; color: #1d2433; background: #f6f7fb; }
+  header { background: #1f3b73; color: #fff; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; }
+  header small { opacity: .8; }
+  main { padding: 16px 20px; max-width: 1100px; margin: auto; }
+  .note { background: #fff7e0; border: 1px solid #f0d58a; padding: 8px 12px; border-radius: 6px; font-size: 14px; }
+  form { margin: 14px 0; display: flex; gap: 8px; flex-wrap: wrap; }
+  input, select, button { font: inherit; padding: 8px 10px; border-radius: 6px; border: 1px solid #c9cfdd; }
+  button { background: #1f3b73; color: #fff; border: 0; cursor: pointer; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+  .card { background: #fff; border-radius: 10px; padding: 14px; border: 1px solid #e3e7f0; }
+  .card h3 { margin: 0 0 6px; font-size: 16px; }
+  .price { font-weight: 600; } .mrp { text-decoration: line-through; color: #8a93a6; margin-left: 6px; }
+  .oos { color: #b3261e; font-size: 13px; }
+  #log { font-family: ui-monospace, monospace; font-size: 12px; background: #fff; border: 1px solid #e3e7f0; padding: 8px; border-radius: 6px; white-space: pre-wrap; min-height: 40px; }
+</style>
+<script src="catalog.js"></script>
+</head>
+<body>
+<header>
+  <div><strong>Demo Threads</strong> <small>fictional store for agent experiments</small></div>
+  <div>Cart: <span id="cart-count">0</span></div>
+</header>
+<main>
+  <p class="note">This page exposes WebMCP tools, so an AI agent can call <code>searchProducts</code>, <code>addToCart</code> and others directly instead of scraping the screen.</p>
+
+  <!-- Declarative WebMCP: the form itself is a tool. -->
+  <form id="search" toolname="filterByCategory" tooldescription="Show only products in one category on the page">
+    <select name="category" aria-label="Category">
+      <option value="">All categories</option>
+      <option>footwear</option><option>jackets</option><option>ethnic</option>
+      <option>shirts</option><option>bags</option><option>bottoms</option>
+    </select>
+    <input name="q" placeholder="Search products" aria-label="Search products">
+    <button type="submit">Search</button>
+  </form>
+
+  <div class="grid" id="grid"></div>
+  <h3>Agent activity</h3>
+  <div id="log" aria-live="polite"></div>
+</main>
+<script>
+(function () {
+  const cart = [];
+  const alerts = [];
+  const grid = document.getElementById("grid");
+  const log = (msg) => { document.getElementById("log").textContent += msg + "\n"; };
+
+  const render = function (items) {
+    grid.innerHTML = items.map((p) => `
+      <div class="card" data-id="${p.id}">
+        <h3>${p.name}</h3>
+        <div><span class="price">${rupees(p.price)}</span><span class="mrp">${rupees(p.mrp)}</span></div>
+        ${p.stock === 0 ? '<div class="oos">Out of stock</div>' : ""}
+        <p><a href="product.html?id=${p.id}">View details</a></p>
+        <button data-add="${p.id}" ${p.stock === 0 ? "disabled" : ""}>Add to cart</button>
+      </div>`).join("");
+  };
+  const search = function ({ query = "", category = "", maxPrice } = {}) {
+    const q = String(query).toLowerCase();
+    return CATALOG.filter((p) =>
+      (!q || p.name.toLowerCase().includes(q) || p.category.includes(q)) &&
+      (!category || p.category === category) &&
+      (maxPrice === undefined || p.price <= Number(maxPrice)));
+  };
+  const addToCart = function (productId, quantity = 1) {
+    const p = CATALOG.find((x) => x.id === productId);
+    if (!p) throw new Error("No product " + productId);
+    if (p.stock === 0) throw new Error(p.name + " is out of stock");
+    cart.push({ id: p.id, name: p.name, price: p.price, quantity });
+    document.getElementById("cart-count").textContent = cart.reduce((n, i) => n + i.quantity, 0);
+    return p;
+  };
+
+  render(CATALOG);
+  grid.addEventListener("click", (e) => {
+    const id = e.target?.getAttribute?.("data-add");
+    if (id) { addToCart(id); log("user added " + id); }
+  });
+  document.getElementById("search").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    render(search({ query: f.get("q") || "", category: f.get("category") || "" }));
+  });
+
+  // Imperative WebMCP tools. Results are plain text content, as WebMCP expects.
+  const text = (obj) => ({ content: [{ type: "text", text: typeof obj === "string" ? obj : JSON.stringify(obj) }] });
+  const tools = [
+    {
+      name: "searchProducts",
+      description: "Search the catalog. Returns matching products with id, name, price in INR and stock.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          query: { type: "string", description: "Words to match, e.g. 'running shoes'" },
+          category: { type: "string", enum: ["footwear", "jackets", "ethnic", "shirts", "bags", "bottoms"] },
+          maxPrice: { type: "number", description: "Highest price in INR" },
+        },
+      },
+      annotations: { readOnlyHint: true },
+      execute: async (args) => {
+        const items = search(args || {});
+        render(items);
+        log("agent searched " + JSON.stringify(args));
+        return text(items.map(({ id, name, price, stock }) => ({ id, name, price, inStock: stock > 0 })));
+      },
+    },
+    {
+      name: "getProductDetails",
+      description: "Get full details for one product by id.",
+      inputSchema: { type: "object", properties: { productId: { type: "string" } }, required: ["productId"] },
+      annotations: { readOnlyHint: true },
+      execute: async ({ productId }) => {
+        const p = CATALOG.find((x) => x.id === productId);
+        return text(p ? { ...p, discountPercent: Math.round((1 - p.price / p.mrp) * 100) } : "No such product");
+      },
+    },
+    {
+      name: "addToCart",
+      description: "Add a product to the shopping cart.",
+      inputSchema: {
+        type: "object",
+        properties: { productId: { type: "string" }, quantity: { type: "number", minimum: 1 } },
+        required: ["productId"],
+      },
+      annotations: { consequentialHint: true },
+      execute: async ({ productId, quantity = 1 }) => {
+        const p = addToCart(productId, quantity);
+        log("agent added " + productId);
+        return text(`Added ${quantity} x ${p.name}. Cart has ${cart.length} line(s).`);
+      },
+    },
+    {
+      name: "viewCart",
+      description: "List the cart contents and total in INR.",
+      annotations: { readOnlyHint: true },
+      execute: async () => text({ items: cart, total: cart.reduce((s, i) => s + i.price * i.quantity, 0) }),
+    },
+    {
+      name: "setPriceAlert",
+      description: "Ask the store to notify the user when a product drops to a target price or comes back in stock.",
+      inputSchema: {
+        type: "object",
+        properties: { productId: { type: "string" }, targetPrice: { type: "number" } },
+        required: ["productId"],
+      },
+      execute: async ({ productId, targetPrice }) => {
+        alerts.push({ productId, targetPrice });
+        log("agent set alert " + productId + (targetPrice ? " at " + targetPrice : ""));
+        return text(`Alert saved for ${productId}${targetPrice ? " at " + rupees(targetPrice) : " (back in stock)"}.`);
+      },
+    },
+  ];
+
+  // Kitesurf exposes document.modelContext; the draft spec and Chrome use navigator.modelContext.
+  const mc = document.modelContext || navigator.modelContext;
+  window.__demoTools = tools; // lets the runner call tools directly on engines without WebMCP
+  window.__webmcp = mc ? "available" : "missing";
+  window.__ready = mc ? Promise.all(tools.map((t) => mc.registerTool(t))).then(() => true) : Promise.resolve(false);
+})();
+</script>
+</body>
+</html>

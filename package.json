@@ -1,0 +1,17 @@
+{
+  "name": "kitesurf-agent-lab",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Weekend experiments: an AI-agent-ready browser on top of Kitesurf (CDP).",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "compat": "node 01-compat-scan.mjs",
+    "watch": "node 02-notify-me.mjs",
+    "snapshot": "node 03-agent-snapshot.mjs",
+    "webmcp": "node 04-webmcp.mjs",
+    "ask": "node 05-ask-page.mjs",
+    "demo": "node lib/demo-server.mjs"
+  },
+  "dependencies": { "puppeteer-core": "^24.0.0" }
+}

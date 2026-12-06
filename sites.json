@@ -1,0 +1,17 @@
+[
+  { "name": "example", "url": "https://example.com/", "group": "baseline" },
+  { "name": "wikipedia", "url": "https://en.wikipedia.org/wiki/Noida", "group": "baseline" },
+  { "name": "myntra", "url": "https://www.myntra.com/", "group": "shopping" },
+  { "name": "flipkart", "url": "https://www.flipkart.com/", "group": "shopping" },
+  { "name": "amazon-in", "url": "https://www.amazon.in/", "group": "shopping" },
+  { "name": "ajio", "url": "https://www.ajio.com/", "group": "shopping" },
+  { "name": "nykaa", "url": "https://www.nykaa.com/", "group": "shopping" },
+  { "name": "samsung-in", "url": "https://www.samsung.com/in/", "group": "shopping" },
+  { "name": "irctc", "url": "https://www.irctc.co.in/nget/train-search", "group": "travel" },
+  { "name": "makemytrip", "url": "https://www.makemytrip.com/", "group": "travel" },
+  { "name": "bookmyshow", "url": "https://in.bookmyshow.com/", "group": "entertainment" },
+  { "name": "swiggy", "url": "https://www.swiggy.com/", "group": "food" },
+  { "name": "timesofindia", "url": "https://timesofindia.indiatimes.com/", "group": "news" },
+  { "name": "ndtv", "url": "https://www.ndtv.com/", "group": "news" },
+  { "name": "moneycontrol", "url": "https://www.moneycontrol.com/", "group": "finance" }
+]

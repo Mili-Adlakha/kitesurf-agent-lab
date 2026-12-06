@@ -1,0 +1,24 @@
+[
+  {
+    "name": "Demo jacket under ₹1,500",
+    "url": "{{DEMO}}/product.html?id=p3&price=1399",
+    "condition": { "type": "price-below", "value": 1500 }
+  },
+  {
+    "name": "Demo sneakers back in stock",
+    "url": "{{DEMO}}/product.html?id=p2&stock=0",
+    "condition": { "type": "in-stock" }
+  },
+  {
+    "name": "Myntra product under target price",
+    "url": "PASTE_A_MYNTRA_PRODUCT_URL_HERE",
+    "condition": { "type": "price-below", "value": 999 },
+    "enabled": false
+  },
+  {
+    "name": "Page mentions a sale",
+    "url": "https://www.myntra.com/",
+    "condition": { "type": "text-appears", "text": "End of Reason Sale" },
+    "enabled": false
+  }
+]

@@ -1,0 +1,67 @@
+# http://host.docker.internal:8790/shop.html
+# Chrome/145.0.0.0
+
+Demo Threads
+fictional store for agent experiments
+Cart:
+0
+main
+  This page exposes WebMCP tools, so an AI agent can call
+  searchProducts
+  ,
+  addToCart
+  and others directly instead of scraping the screen.
+  form
+    [50] combobox "Category" value="All categories"
+      [52] option "All categories"
+      [55] option "footwear"
+      [57] option "jackets"
+      [59] option "ethnic"
+      [62] option "shirts"
+      [64] option "bags"
+      [66] option "bottoms"
+      All categories
+    [70] textbox "Search products"
+    [72] button "Search"
+  heading h3 "Breeze Running Shoes"
+  ₹2,499
+  ₹3,999
+  [104] link "View details"
+  [98] button "Add to cart"
+  heading h3 "Trail Grip Sneakers"
+  ₹3,299
+  ₹4,499
+  Out of stock
+  [118] link "View details"
+  [111] button "Add to cart" (disabled)
+  heading h3 "Monsoon Rain Jacket"
+  ₹1,899
+  ₹2,999
+  [130] link "View details"
+  [124] button "Add to cart"
+  heading h3 "Cotton Kurta, Indigo"
+  ₹1,199
+  ₹1,799
+  [142] link "View details"
+  [136] button "Add to cart"
+  heading h3 "Linen Shirt, Sand"
+  ₹1,499
+  ₹2,199
+  [154] link "View details"
+  [148] button "Add to cart"
+  heading h3 "Everyday Backpack 22L"
+  ₹1,799
+  ₹2,499
+  [166] link "View details"
+  [160] button "Add to cart"
+  heading h3 "Stretch Denim Jeans"
+  ₹1,999
+  ₹2,999
+  [178] link "View details"
+  [172] button "Add to cart"
+  heading h3 "Cushioned Walking Shoes"
+  ₹1,799
+  ₹2,599
+  [190] link "View details"
+  [184] button "Add to cart"
+  heading h3 "Agent activity"

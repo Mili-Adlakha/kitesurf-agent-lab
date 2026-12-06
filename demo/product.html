@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Product — Demo Threads</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; padding: 24px; color: #1d2433; max-width: 640px; }
+  .price { font-size: 28px; font-weight: 600; } .mrp { text-decoration: line-through; color: #8a93a6; margin-left: 8px; }
+  .oos { color: #b3261e; font-weight: 600; } .ok { color: #1b7a3d; font-weight: 600; }
+</style>
+<script src="catalog.js"></script>
+</head>
+<body>
+<p><a href="shop.html">← Demo Threads</a> (fictional store)</p>
+<div id="product"></div>
+<script>
+// Test knobs for the Notify Me watcher: ?price=1499 overrides the price, ?stock=0 marks it out of stock.
+(function () {
+  const qs = new URLSearchParams(location.search);
+  const base = CATALOG.find((p) => p.id === (qs.get("id") || "p3")) || CATALOG[0];
+  const p = { ...base };
+  if (qs.has("price")) p.price = Number(qs.get("price"));
+  if (qs.has("stock")) p.stock = Number(qs.get("stock"));
+  document.title = p.name + " — Demo Threads";
+  document.getElementById("product").innerHTML = `
+    <h1>${p.name}</h1>
+    <div><span class="price">${rupees(p.price)}</span><span class="mrp">${rupees(p.mrp)}</span></div>
+    <p class="${p.stock ? "ok" : "oos"}">${p.stock ? "In stock" : "Out of stock"}</p>
+    <button ${p.stock ? "" : "disabled"}>Add to bag</button>`;
+  // Structured data, as most real shops publish it. The watcher reads this first.
+  const ld = document.createElement("script");
+  ld.type = "application/ld+json";
+  ld.textContent = JSON.stringify({
+    "@context": "https://schema.org", "@type": "Product", name: p.name, sku: p.id,
+    offers: { "@type": "Offer", priceCurrency: "INR", price: p.price,
+      availability: p.stock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock" },
+  });
+  document.head.appendChild(ld);
+})();
+</script>
+</body>
+</html>
