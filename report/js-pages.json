@@ -1,0 +1,194 @@
+{
+  "question": "Can a plain download read the price, or does it take a browser that runs the page's JavaScript?",
+  "engine": "Kitesurf/0.0.1",
+  "measuredAt": "2026-12-06T16:49:53.413Z",
+  "method": "Same reader (lib/offer.mjs) on the downloaded HTML with scripts removed, and on the page after Kitesurf ran it. Only a published schema.org offer counts as readable.",
+  "results": [
+    {
+      "id": "mi-redmi-17",
+      "shop": "Xiaomi India",
+      "product": "Redmi 17 5G",
+      "url": "https://www.mi.com/in/product/redmi-17-5g/buy/",
+      "download": {
+        "ms": 160,
+        "httpStatus": 200,
+        "bytes": 92902,
+        "price": 0,
+        "inStock": true,
+        "source": "text",
+        "offerCount": 0,
+        "chosen": null,
+        "readable": false
+      },
+      "browser": {
+        "ms": 1684,
+        "httpStatus": 200,
+        "price": 25999,
+        "inStock": true,
+        "source": "json-ld",
+        "offerCount": 1,
+        "chosen": {
+          "name": "redmi-17-5g",
+          "sku": null,
+          "price": 25999,
+          "inStock": true
+        },
+        "readable": true
+      },
+      "shot": "js-pages/mi-redmi-17.jpg",
+      "verdict": "needs-browser"
+    },
+    {
+      "id": "mi-redmi-a4",
+      "shop": "Xiaomi India",
+      "product": "Redmi A4 5G",
+      "url": "https://www.mi.com/in/product/redmi-a4-5g/buy/",
+      "download": {
+        "ms": 118,
+        "httpStatus": 200,
+        "bytes": 85802,
+        "price": 0,
+        "inStock": true,
+        "source": "text",
+        "offerCount": 0,
+        "chosen": null,
+        "readable": false
+      },
+      "browser": {
+        "ms": 4044,
+        "httpStatus": 200,
+        "price": 10999,
+        "inStock": false,
+        "source": "json-ld",
+        "offerCount": 1,
+        "chosen": {
+          "name": "redmi-a4-5g",
+          "sku": null,
+          "price": 10999,
+          "inStock": false
+        },
+        "readable": true
+      },
+      "shot": "js-pages/mi-redmi-a4.jpg",
+      "verdict": "needs-browser"
+    },
+    {
+      "id": "mi-note-14-pro-plus",
+      "shop": "Xiaomi India",
+      "product": "Redmi Note 14 Pro+ 5G",
+      "url": "https://www.mi.com/in/product/redmi-note-14-pro-plus-5g/buy/",
+      "download": {
+        "ms": 614,
+        "httpStatus": 200,
+        "bytes": 104917,
+        "price": 0,
+        "inStock": true,
+        "source": "text",
+        "offerCount": 0,
+        "chosen": null,
+        "readable": false
+      },
+      "browser": {
+        "ms": 5417,
+        "httpStatus": 200,
+        "price": 28999,
+        "inStock": false,
+        "source": "json-ld",
+        "offerCount": 1,
+        "chosen": {
+          "name": "redmi-note-14-pro-plus-5g",
+          "sku": null,
+          "price": 28999,
+          "inStock": false
+        },
+        "readable": true
+      },
+      "shot": "js-pages/mi-note-14-pro-plus.jpg",
+      "verdict": "needs-browser"
+    },
+    {
+      "id": "samsung-a37",
+      "shop": "Samsung.com",
+      "product": "Galaxy A37 5G, 8 GB | 128 GB",
+      "url": "https://www.samsung.com/in/smartphones/galaxy-a37/buy/",
+      "match": {
+        "name": "A37 5G 8 GB | 128 GB"
+      },
+      "download": {
+        "ms": 213,
+        "httpStatus": 200,
+        "bytes": 2430770,
+        "price": 48999,
+        "inStock": true,
+        "source": "json-ld",
+        "offerCount": 4,
+        "chosen": {
+          "name": "Galaxy A37 5G 8 GB | 128 GB Awesome Charcoal",
+          "sku": "SM-A376EZAD",
+          "price": 48999,
+          "inStock": true
+        },
+        "readable": true
+      },
+      "browser": {
+        "ms": 4967,
+        "httpStatus": 200,
+        "price": 48999,
+        "inStock": true,
+        "source": "json-ld",
+        "offerCount": 4,
+        "chosen": {
+          "name": "Galaxy A37 5G 8 GB | 128 GB Awesome Charcoal",
+          "sku": "SM-A376EZAD",
+          "price": 48999,
+          "inStock": true
+        },
+        "readable": true
+      },
+      "shot": "js-pages/samsung-a37.jpg",
+      "verdict": "download-enough"
+    },
+    {
+      "id": "samsung-s26",
+      "shop": "Samsung.com",
+      "product": "Galaxy S26, 256 GB",
+      "url": "https://www.samsung.com/in/smartphones/galaxy-s26/buy/",
+      "match": {
+        "name": "Galaxy S26 256 GB"
+      },
+      "download": {
+        "ms": 188,
+        "httpStatus": 200,
+        "bytes": 3139806,
+        "price": 97999,
+        "inStock": true,
+        "source": "json-ld",
+        "offerCount": 15,
+        "chosen": {
+          "name": "Galaxy S26 256 GB｜12 GB Pink Gold",
+          "sku": "SM-S942BZDC",
+          "price": 97999,
+          "inStock": true
+        },
+        "readable": true
+      },
+      "browser": {
+        "ms": 8809,
+        "httpStatus": 200,
+        "price": 97999,
+        "inStock": true,
+        "source": "json-ld",
+        "offerCount": 15,
+        "chosen": {
+          "name": "Galaxy S26 256 GB｜12 GB Pink Gold",
+          "sku": "SM-S942BZDC",
+          "price": 97999,
+          "inStock": true
+        },
+        "readable": true
+      },
+      "shot": "js-pages/samsung-s26.jpg",
+      "verdict": "download-enough"
+    }
+  ]
+}
