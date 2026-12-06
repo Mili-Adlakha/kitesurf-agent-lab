@@ -6,6 +6,9 @@ const read = async (f) => JSON.parse(await readFile(f, "utf8"));
 const compat = await read("report/compat.json");
 const shops = await read("report/shop-prices.json");
 const week = await read("report/watch-week.json");
+const jsPagesData = await read("report/js-pages.json");
+const aiData = await read("report/ai-fallback.json");
+const dayData = await read("report/real-watch.json").catch(() => null);
 
 const C = {
   bg: "#f5f7fb",
@@ -62,6 +65,8 @@ const realOutline = B.watches.reduce((n, w) => n + w.totals.outlineTokens, 0);
 const outlineRange = [Math.min(...samsung.map((r) => r.outlineTokens)), Math.max(...samsung.map((r) => r.outlineTokens))];
 const a37 = byId["samsung-a37"];
 const perMonth = 48 * 30;
+const aiTotals = aiData.results.filter((r) => r.ai).map((r) => r.ai.totalTokens);
+const aiRange = [Math.min(...aiTotals), Math.max(...aiTotals)];
 
 // 1. Hero: the idea in three steps, with the headline numbers.
 function hero() {
@@ -85,7 +90,7 @@ function hero() {
   const stats = [
     [`${samsung.filter((r) => r.verdict === "price").length} of ${samsung.length}`, "Samsung India pages gave the", "price with no AI"],
     [`${A.totals.alerts} alerts`, `in ${A.totals.checks} checks of a price-drop week,`, "never a repeat"],
-    ["0 tokens", "of AI per check. Reading the page", `would cost ~${num(outlineRange[0])}–${num(outlineRange[1])}`],
+    ["0 tokens", "of AI per check. Asking Gemini instead:", `${num(aiRange[0])}–${num(aiRange[1])} tokens, measured`],
   ];
   stats.forEach(([big, l1, l2], i) => {
     const x = 40 + i * 300;
@@ -116,7 +121,7 @@ function kitesurf() {
   b += R(380, 112, 300, 236, { fill: C.navy, stroke: null });
   b += T(400, 142, "Kitesurf engine", { size: 16, weight: 700, fill: "#fff" });
   b += T(400, 162, "on Cloudflare Workers", { size: 13, fill: "#c9d5ec" });
-  const parts = [["Reads HTML", "Blitz"], ["Applies CSS", "Stylo, from Servo"], ["Runs page JavaScript", "Boa"], ["Lays out and paints", "Parley, Vello"]];
+  const parts = [["Reads HTML", "Blitz"], ["Applies CSS", "Stylo, from Servo"], ["Runs page JavaScript", "Boa"], ["Lays out and paints", "Blitz, Parley, Vello"]];
   parts.forEach(([a, z], i) => {
     const y = 180 + i * 38;
     b += R(400, y, 260, 30, { fill: "#2c4a86", stroke: null, r: 7 });
@@ -291,41 +296,203 @@ function weekChart() {
   return svg(960, 456, "A week of price checks, one alert per drop", `${A.totals.checks} checks, ${A.totals.alerts} alerts. The watch alerted on day 4 and day 8 when the price crossed under ${rupees(target)}, and stayed quiet while it remained low.`, b);
 }
 
-// 6. What it costs.
+// 6. What it costs, with the token counts Gemini reported.
 function cost() {
-  const rows = samsung.map((r) => [r.product.replace(/, .*$/, ""), r.outlineTokens]);
-  const max = 4000;
+  const ai = aiData.results.filter((r) => r.ai);
+  const samsungAi = ai.find((r) => r.id === "samsung-a37");
+  const monthly = samsungAi.ai.totalTokens * perMonth;
+  const max = Math.max(...ai.map((r) => r.ai.totalTokens)) * 1.15;
   let b = T(40, 50, "What each check costs", { size: 24, weight: 700 });
-  b += T(40, 78, "Notify Me reads the price the page already publishes. An AI would have to read the page first.", { size: 15, fill: C.muted });
+  b += T(40, 78, "Notify Me reads the price label the page publishes. Asking an AI means sending it the page every time.", { size: 15, fill: C.muted });
   b += R(40, 100, 520, 300);
-  b += T(60, 130, "AI tokens to read one Samsung page once", { size: 15, weight: 650 });
-  b += T(60, 150, "Short outline of the page, measured in Kitesurf", { size: 12.5, fill: C.faint });
-  rows.forEach(([name, t], i) => {
-    const y = 172 + i * 36;
-    b += T(60, y + 16, name, { size: 13.5 });
-    const w = (t / max) * 220;
-    b += `<rect x="216" y="${y + 2}" width="${w}" height="20" rx="4" fill="${C.navy}"/>`;
-    b += T(216 + w + 8, y + 17, num(t), { size: 13, weight: 600 });
-    b += `<rect x="452" y="${y + 2}" width="4" height="20" rx="2" fill="${C.green}"/>`;
-    b += T(462, y + 17, "0", { size: 13, weight: 700, fill: C.green });
+  b += T(60, 130, "AI tokens to read one page once", { size: 15, weight: 650 });
+  b += T(60, 150, `Measured: what ${aiData.model} reported for each page`, { size: 12.5, fill: C.faint });
+  ai.forEach((r, i) => {
+    const y = 176 + i * 46;
+    b += T(60, y + 16, r.shop, { size: 13.5 });
+    const w = (r.ai.totalTokens / max) * 210;
+    b += `<rect x="190" y="${y + 2}" width="${w}" height="22" rx="4" fill="${C.navy}"/>`;
+    b += T(190 + w + 8, y + 18, num(r.ai.totalTokens), { size: 13, weight: 600 });
+    b += `<rect x="460" y="${y + 2}" width="4" height="22" rx="2" fill="${C.green}"/>`;
+    b += T(470, y + 18, r.label.price ? "0" : "n/a", { size: 13, weight: 700, fill: r.label.price ? C.green : C.faint });
   });
-  b += T(216, 392, "AI reading the page", { size: 12, fill: C.navy, weight: 600 });
-  b += T(452, 392, "Notify Me", { size: 12, fill: C.green, weight: 600 });
-  // Right panel.
+  b += T(190, 382, "AI reads the page", { size: 12, fill: C.navy, weight: 600 });
+  b += T(452, 382, "Price label", { size: 12, fill: C.green, weight: 600 });
   b += R(580, 100, 340, 300, { fill: C.navySoft, stroke: null });
   b += T(600, 130, "One watch for a month", { size: 15, weight: 650 });
-  b += T(600, 150, `Checked every 30 minutes: ${num(perMonth)} checks`, { size: 12.5, fill: C.muted });
-  b += T(600, 196, "Notify Me", { size: 13.5, weight: 600, fill: C.green });
+  b += T(600, 150, `Galaxy A37, checked every 30 minutes: ${num(perMonth)} checks`, { size: 12.5, fill: C.muted });
+  b += T(600, 196, "Reading the price label", { size: 13.5, weight: 600, fill: C.green });
   b += T(600, 232, "0 tokens", { size: 30, weight: 700, fill: C.green });
-  b += T(600, 278, "AI reading the Galaxy A37 page", { size: 13.5, weight: 600, fill: C.navy });
-  b += T(600, 314, `${(a37.outlineTokens * perMonth / 1e6).toFixed(2)} million tokens`, { size: 30, weight: 700, fill: C.navy });
-  b += T(600, 340, `${num(a37.outlineTokens)} tokens a check × ${num(perMonth)} checks`, { size: 12.5, fill: C.muted });
-  b += T(600, 360, "Calculated from the measured outline.", { size: 12.5, fill: C.muted });
+  b += T(600, 278, "Asking an AI each time", { size: 13.5, weight: 600, fill: C.navy });
+  b += T(600, 314, `${(monthly / 1e6).toFixed(2)} million tokens`, { size: 30, weight: 700, fill: C.navy });
+  b += T(600, 340, `${num(samsungAi.ai.totalTokens)} measured tokens × ${num(perMonth)} checks`, { size: 12.5, fill: C.muted });
+  b += T(600, 360, "Per watch. Millions of shoppers multiply it.", { size: 12.5, fill: C.muted });
   b += R(40, 418, 880, 58, { fill: C.greenSoft, stroke: null });
-  b += T(60, 445, `This run: ${realChecks} real checks on Samsung.com, ${realAlerts} alerts, 0 AI tokens.`, { size: 14.5, weight: 650, fill: C.green });
-  b += T(60, 465, `Reading those pages each time would have taken ~${num(realOutline)} tokens, to learn that nothing had changed.`, { size: 13, fill: C.ink });
-  b += T(40, 500, "Tokens are estimated as characters divided by 4.", { size: 12, fill: C.faint });
-  return svg(960, 520, "What each check costs", `Notify Me uses 0 AI tokens per check. Reading one Samsung page outline costs ${num(outlineRange[0])} to ${num(outlineRange[1])} tokens. One watch every 30 minutes for a month would be about ${(a37.outlineTokens * perMonth / 1e6).toFixed(2)} million tokens if an AI read the Galaxy A37 page.`, b);
+  b += T(60, 445, "n/a: Amazon and OnePlus publish no price label, so only an AI (or nothing) can read them.", { size: 14, weight: 650, fill: C.green });
+  b += T(60, 465, "That is where an AI fallback earns its cost. Everywhere else, the label is free and was more accurate.", { size: 13, fill: C.ink });
+  b += T(40, 500, `Token counts from the Gemini API's usage report, measured ${aiData.measuredAt.slice(0, 10)}.`, { size: 12, fill: C.faint });
+  return svg(960, 520, "What each check costs", `Reading the price label costs 0 AI tokens. Asking Gemini to read a page cost ${ai.map((r) => num(r.ai.totalTokens)).join(", ")} tokens. One half-hourly watch on the Galaxy A37 for a month would be ${(monthly / 1e6).toFixed(2)} million tokens.`, b);
+}
+
+// How a check works without AI, using the real Galaxy A37 label.
+function how() {
+  let b = T(40, 50, "How can a check use zero AI?", { size: 24, weight: 700 });
+  b += T(40, 78, "Shop pages carry a hidden price label for search engines. The watch reads that label, the way a till reads a barcode.", { size: 15, fill: C.muted });
+  // 1. What you see.
+  b += R(40, 100, 250, 290);
+  b += T(60, 128, "1. What you see", { size: 15, weight: 650 });
+  b += R(60, 144, 210, 228, { fill: C.greySoft, stroke: null, r: 14 });
+  b += T(78, 176, "Galaxy A37 5G", { size: 16, weight: 700 });
+  b += T(78, 196, "8 GB | 128 GB · Awesome Charcoal", { size: 11.5, fill: C.muted });
+  b += T(78, 240, "₹48,999", { size: 30, weight: 700 });
+  b += T(78, 266, "In stock", { size: 13, weight: 650, fill: C.green });
+  b += R(78, 290, 174, 34, { fill: C.navy, stroke: null, r: 8 }) + T(165, 312, "Buy now", { size: 13.5, weight: 650, fill: "#fff", anchor: "middle" });
+  b += T(78, 352, "samsung.com/in", { size: 11.5, fill: C.faint });
+  // 2. What's hidden.
+  b += R(310, 100, 330, 290, { fill: C.ink, stroke: null });
+  b += T(330, 128, "2. What is hidden in the same page", { size: 15, weight: 650, fill: "#fff" });
+  const code = [
+    ['"@type": ', '"Product",', null],
+    ['"name": ', '"Galaxy A37 5G 8 GB | 128 GB', null],
+    ["", '         Awesome Charcoal",', null],
+    ['"offers": {', "", null],
+    ['  "price": ', '"48999",', "hi"],
+    ['  "priceCurrency": ', '"INR",', null],
+    ['  "availability": ', '"InStock"', "hi"],
+    ["}", "", null],
+  ];
+  code.forEach(([k, v, hi], i) => {
+    const y = 166 + i * 25;
+    if (hi) b += R(322, y - 17, 306, 24, { fill: "#2f5d3f", stroke: null, r: 5 });
+    b += `<text x="334" y="${y}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" fill="#9fb3d6">${esc(k)}<tspan fill="${hi ? "#b9f3c9" : "#f0d9a8"}">${esc(v)}</tspan></text>`;
+  });
+  b += T(330, 374, "schema.org label, copied from the real page", { size: 11.5, fill: "#9fb3d6" });
+  // 3. What the watch does.
+  b += R(660, 100, 260, 290);
+  b += T(680, 128, "3. What the watch does", { size: 15, weight: 650 });
+  b += T(680, 162, "Your watch: below ₹45,000", { size: 13.5, fill: C.muted });
+  b += R(680, 176, 220, 58, { fill: C.navySoft, stroke: null });
+  b += T(790, 212, "48,999 < 45,000 ?", { size: 18, weight: 700, fill: C.navy, anchor: "middle" });
+  b += T(680, 262, "No, so it stays quiet.", { size: 14.5, weight: 650 });
+  b += T(680, 286, "The day it says yes, the", { size: 13.5, fill: C.muted });
+  b += T(680, 304, "phone gets one alert.", { size: 13.5, fill: C.muted });
+  b += R(680, 324, 220, 46, { fill: C.greenSoft, stroke: null });
+  b += T(790, 353, "AI tokens used: 0", { size: 15, weight: 700, fill: C.green, anchor: "middle" });
+  b += `<path d="M292 245 l14 0 m-5 -5 l5 5 l-5 5" stroke="${C.faint}" stroke-width="2" fill="none"/><path d="M642 245 l14 0 m-5 -5 l5 5 l-5 5" stroke="${C.faint}" stroke-width="2" fill="none"/>`;
+  b += T(40, 418, "Pages without a label (Amazon, OnePlus in our tests) are where an AI is needed. See the AI test below.", { size: 13.5, fill: C.muted });
+  return svg(960, 440, "How can a check use zero AI?", "The Galaxy A37 page shows ₹48,999 in stock. Hidden in the page is a schema.org label with price 48999 and availability InStock. The watch compares 48,999 with 45,000 and stays quiet, using no AI.", b);
+}
+
+// When is a browser needed? Plain download against Kitesurf.
+function jsPages() {
+  const rows = jsPagesData.results;
+  let b = T(40, 50, "When do you need a browser at all?", { size: 24, weight: 700 });
+  b += T(40, 78, "The same price reader, run on a plain download of the page and on the page after Kitesurf ran its JavaScript.", { size: 15, fill: C.muted });
+  b += R(40, 100, 880, 46 + rows.length * 50);
+  b += T(60, 130, "Product page", { size: 13, weight: 650, fill: C.muted });
+  b += T(400, 130, "Plain download", { size: 13, weight: 650, fill: C.muted });
+  b += T(600, 130, "Kitesurf", { size: 13, weight: 650, fill: C.muted });
+  b += T(740, 130, "Verdict", { size: 13, weight: 650, fill: C.muted });
+  rows.forEach((r, i) => {
+    const y = 146 + i * 50;
+    b += `<line x1="56" y1="${y}" x2="904" y2="${y}" stroke="${C.line}"/>`;
+    b += T(60, y + 22, r.product, { size: 14.5, weight: 600 });
+    b += T(60, y + 40, r.shop, { size: 12, fill: C.faint });
+    const d = r.download, k = r.browser;
+    b += T(400, y + 30, d.readable ? rupees(d.price) : "No price", { size: 15, weight: 650, fill: d.readable ? C.ink : C.red });
+    b += T(600, y + 30, k.readable ? rupees(k.price) : "No price", { size: 15, weight: 650, fill: k.readable ? C.ink : C.red });
+    const p = r.verdict === "needs-browser" ? pill(740, y + 13, "Needs a browser", "good") : pill(740, y + 13, "Download is enough", "neutral");
+    b += p.s;
+  });
+  const yb = 146 + rows.length * 50 + 24;
+  const need = rows.filter((r) => r.verdict === "needs-browser").length;
+  b += R(40, yb, 880, 62, { fill: C.navySoft, stroke: null });
+  b += T(60, yb + 26, `Xiaomi India sends a product label with no price, then fills it in with JavaScript. ${need} of ${rows.length} pages needed a browser.`, { size: 14, weight: 650, fill: C.navy });
+  b += T(60, yb + 46, "Samsung puts the price in the page it sends, so a download works there. Kitesurf covers both kinds, with no AI.", { size: 13, fill: C.ink });
+  b += T(40, yb + 88, `Measured ${jsPagesData.measuredAt.slice(0, 10)}. Only a published price label counts; text guesses do not.`, { size: 12, fill: C.faint });
+  return svg(960, yb + 108, "When do you need a browser at all?", `${need} of ${rows.length} product pages only had a readable price after Kitesurf ran the page's JavaScript.`, b);
+}
+
+// AI fallback, measured.
+function aiChart() {
+  const rows = aiData.results.filter((r) => r.ai);
+  const verdict = {
+    "samsung-a37": ["Wrong", "bad", "Took a bank-offer price and said out of stock"],
+    "amazon-a37": ["Right", "good", "Found ₹39,990 in the page text"],
+    "mi-redmi-17": ["Right", "good", "Found “Current Price ₹25999.00”"],
+    "oneplus-15": ["Said not found", "neutral", "The page shows no price, and it did not guess"],
+  };
+  let b = T(40, 50, "What happens if you ask an AI instead?", { size: 24, weight: 700 });
+  b += T(40, 78, `Kitesurf opened each page, then ${aiData.model} read the page outline and answered "what is the price, and is it in stock?"`, { size: 15, fill: C.muted });
+  b += R(40, 100, 880, 46 + rows.length * 62);
+  b += T(60, 130, "Page", { size: 13, weight: 650, fill: C.muted });
+  b += T(250, 130, "Price label (free)", { size: 13, weight: 650, fill: C.muted });
+  b += T(440, 130, "AI answer", { size: 13, weight: 650, fill: C.muted });
+  b += T(810, 130, "AI tokens", { size: 13, weight: 650, fill: C.muted });
+  rows.forEach((r, i) => {
+    const y = 146 + i * 62;
+    b += `<line x1="56" y1="${y}" x2="904" y2="${y}" stroke="${C.line}"/>`;
+    b += T(60, y + 28, r.shop, { size: 14.5, weight: 600 });
+    b += T(60, y + 46, r.id.includes("a37") ? "Galaxy A37 8/128" : r.product, { size: 12, fill: C.faint });
+    b += T(250, y + 28, r.label.price ? rupees(r.label.price) : "No label", { size: 15, weight: 650, fill: r.label.price ? C.green : C.faint });
+    if (r.label.price) b += T(250, y + 46, r.label.inStock ? "in stock" : "out of stock", { size: 12, fill: C.muted });
+    const a = r.ai.answer;
+    const [v, tone, why] = verdict[r.id] ?? ["", "neutral", ""];
+    b += T(440, y + 28, a.found ? `${rupees(a.priceInr)}${a.inStock === false ? ", out of stock" : a.inStock ? ", in stock" : ""}` : "Not found", { size: 15, weight: 650 });
+    const p = pill(440 + (a.found ? 200 : 90), y + 11, v, tone);
+    b += p.s;
+    b += T(440, y + 46, why, { size: 12, fill: C.muted });
+    b += T(904, y + 34, num(r.ai.totalTokens), { size: 15, weight: 700, fill: C.navy, anchor: "end" });
+  });
+  const yb = 146 + rows.length * 62 + 24;
+  b += R(40, yb, 880, 62, { fill: C.greenSoft, stroke: null });
+  b += T(60, yb + 26, "Use the free label first. Ask an AI only when a page has no label.", { size: 15, weight: 700, fill: C.green });
+  b += T(60, yb + 46, "Where the label existed it was right every time. The AI was right twice, wrong once, and honest once.", { size: 13, fill: C.ink });
+  b += T(40, yb + 88, `Measured ${aiData.measuredAt.slice(0, 10)}. Amazon's ₹39,990 was checked against the page text ("Without Exchange ₹39,990.00").`, { size: 12, fill: C.faint });
+  return svg(960, yb + 108, "What happens if you ask an AI instead?", "Price label against Gemini on four pages. The label was right where it existed. Gemini was wrong on Samsung, right on Amazon and Xiaomi, and said not found on OnePlus.", b);
+}
+
+// A day of real watches.
+function dayWatch() {
+  const ws = dayData.watches;
+  const all = ws.flatMap((w) => w.checks);
+  const okChecks = all.filter((c) => c.ok);
+  const first = new Date(dayData.startedAt);
+  const last = new Date(Math.max(...all.map((c) => +new Date(c.at))));
+  const hrs = Math.max(0, (last - first) / 36e5);
+  const rounds = Math.max(...ws.map((w) => w.checks.length));
+  const x0 = 290, x1 = 900;
+  const X = (i) => x0 + (rounds <= 1 ? 0 : (i * (x1 - x0)) / (rounds - 1));
+  let b = T(40, 50, "A real watch, every 30 minutes", { size: 24, weight: 700 });
+  b += T(40, 78, `Three watches on Samsung India, checked by Kitesurf for ${hrs >= 1 ? `${hrs.toFixed(1)} hours` : "under an hour"} (${rounds} round${rounds === 1 ? "" : "s"}). Each dot is one check.`, { size: 15, fill: C.muted });
+  ws.forEach((w, wi) => {
+    const y = 110 + wi * 96;
+    b += R(40, y, 880, 84);
+    b += T(60, y + 30, w.name, { size: 14.5, weight: 650 });
+    const t = w.totals;
+    const priceText = t.prices.length === 1 ? `${rupees(t.prices[0])} every time` : `${t.prices.map(rupees).join(", ")}`;
+    const stockText = t.stock.length === 1 ? (t.stock[0] ? "in stock" : "out of stock") : "stock changed";
+    b += T(60, y + 52, `${priceText}, ${stockText}`, { size: 13, fill: C.muted });
+    b += T(60, y + 70, `${t.alerts} alert${t.alerts === 1 ? "" : "s"}${t.failed ? `, ${t.failed} failed check${t.failed === 1 ? "" : "s"}` : ""}`, { size: 13, weight: 650, fill: t.alerts ? C.green : C.ink });
+    b += `<line x1="${x0}" y1="${y + 42}" x2="${x1}" y2="${y + 42}" stroke="${C.line}" stroke-width="2"/>`;
+    w.checks.forEach((c, i) => {
+      const fill = !c.ok ? C.red : c.alert ? C.green : c.hit ? "#7cc49a" : C.navy;
+      b += `<circle cx="${X(i)}" cy="${y + 42}" r="${rounds > 30 ? 4 : 6}" fill="${fill}"/>`;
+    });
+  });
+  const yb = 110 + ws.length * 96 + 8;
+  const tok = okChecks.reduce((n, c) => n + (c.outlineTokens ?? 0), 0);
+  b += R(40, yb, 880, 56, { fill: C.navySoft, stroke: null });
+  b += T(60, yb + 24, `${okChecks.length} checks, ${dayData.alertsReceived.length} alerts, 0 AI tokens.`, { size: 14.5, weight: 650, fill: C.navy });
+  b += T(60, yb + 43, `An AI reading these pages each time would have read ~${num(tok)} tokens of outline (estimated).`, { size: 13, fill: C.ink });
+  const legend = [[C.navy, "checked, condition not met"], [C.green, "alert sent"], [C.red, "check failed"]];
+  let lx = 40;
+  for (const [c, l] of legend) {
+    b += `<circle cx="${lx + 6}" cy="${yb + 82}" r="5" fill="${c}"/>` + T(lx + 16, yb + 87, l, { size: 12.5, fill: C.muted });
+    lx += 26 + l.length * 7;
+  }
+  b += T(920, yb + 87, `${first.toISOString().slice(0, 16).replace("T", " ")} to ${last.toISOString().slice(11, 16)} UTC`, { size: 12, fill: C.faint, anchor: "end" });
+  return svg(960, yb + 106, "A real watch, every 30 minutes", `${okChecks.length} real checks on Samsung India over ${hrs.toFixed(1)} hours, ${dayData.alertsReceived.length} alerts, 0 AI tokens.`, b);
 }
 
 // 7. The phone message, from the alert that was actually sent.
@@ -381,6 +548,10 @@ const out = {
   "docs/cost.svg": cost(),
   "docs/alert.svg": alertCard(),
   "docs/sites.svg": sites(),
+  "docs/how-it-works.svg": how(),
+  "docs/js-pages.svg": jsPages(),
+  "docs/ai-fallback.svg": aiChart(),
+  ...(dayData ? { "docs/day-watch.svg": dayWatch() } : {}),
 };
 for (const [f, s] of Object.entries(out)) {
   await writeFile(f, s);
