@@ -1,43 +1,8 @@
 # Notify Me with Kitesurf
 
-Kitesurf is a web browser that runs on a server. [Cloudflare](https://github.com/cloudflare/kitesurf) built it. It opens ordinary websites, the same ones you open on your phone. Because it is not running on the phone, it can keep an eye on a page after you have closed it.
+Kitesurf is a web browser that runs on a server. [Cloudflare](https://github.com/cloudflare/kitesurf) built it. It opens the same websites a phone would open. Because it is not on the phone, it can keep checking a page after the person has closed it.
 
-## What Notify Me is
-
-You are on a product page. You tap **Notify me**. You leave.
-
-Later, your phone gets a message: the price dropped, or the item is back in stock. You do not leave the shop open, and you do not keep checking it yourself.
-
-Kitesurf is what does the checking. It opens the page in the background, reads the price the shop has already put on the page, and stays quiet until something you asked about has changed.
-
-Doing this with an AI usually means sending the whole page to the AI on every check. That spends a lot of the AI's reading budget, called tokens. A routine Notify Me check does not need to send the page to an AI at all.
-
-## What is possible
-
-The same idea works for a few everyday asks:
-
-- Tell me if the price falls below a number I choose
-- Tell me when an item is back in stock
-- Tell me when a sale, or a particular phrase, shows up
-- Tell me when the page has changed
-
-The check is only useful on a page the browser can actually open, and on a page that states a real price.
-
-## What we did
-
-We built a small demo shop and a watcher that checks it.
-
-![A demo jacket priced at ₹1,399, with a button that says Notify me below ₹1,500](report/notify/kitesurf-demo-jacket.jpg)
-
-The jacket was ₹1,399. The watch was “tell me if it is below ₹1,500.” Kitesurf read the price and raised the alert. That check did not call an AI.
-
-We also tried a real product page, Samsung’s Galaxy A37. That page lists more than one price. The watcher uses a price that is in stock, rather than whatever price appears first.
-
-Kitesurf can open real shops as well. This is Myntra, on a phone-sized screen.
-
-![The Myntra homepage opened by Kitesurf](report/shots/myntra-m.jpg)
-
-Some sites refuse the visit, or come back almost blank. Those pages are not ready to be watched yet.
+This repo tries one feature on top of that: **Notify me**. You set a price, you leave, and your phone hears about it only when the price has crossed the line. The check reads the price the shop already published. It does not send the page to an AI, so a routine watch spends no AI tokens. A token is the unit an AI is billed in for the text it reads.
 
 ```mermaid
 flowchart LR
@@ -46,17 +11,57 @@ flowchart LR
   check --> phone["Your phone is told only if it changed"]
 ```
 
-## Run the demo
+## What a check costs
+
+There are three ways to answer “what does this cost?”
+
+1. **Notify Me.** Read the price the page already publishes. No AI call.
+2. **A short outline of the page.** Send the AI a compact description instead of the whole page.
+3. **The whole page.** Send the AI the HTML. On a real phone product page, that text is enormous.
+
+This is the Galaxy A37 buy page on Samsung’s site, opened once in Kitesurf at phone size.
+
+![Notify Me uses 0 AI tokens. A short outline of the Galaxy A37 page is 2,396 tokens. The HTML is about 8.5 lakh tokens. The sample jacket at ₹1,399 trips a ₹1,500 watch.](report/notify-cost.svg)
+
+The outline bar and the visible-text bar fit on a scale that ends at 4,000 tokens. The HTML does not. It is **8,54,664 tokens**, about **357 times** the outline. Chrome, opened on the same page for comparison, was in the same range: a few thousand tokens for the outline, and about 8.8 lakh for the HTML. Notify Me stayed at **0** in both.
+
+The Galaxy page lists four prices. The first one is out of stock. The watch keeps the cheapest price that is actually in stock: **₹48,999**.
+
+## The sample page
+
+The jacket below is not a real product. It is a page we control, with one price and one button, so we can see the watch fire.
+
+The price is **₹1,399**. The button asks to be told if it goes **below ₹1,500**. Because the price is already under that line, the first check alerts. Kitesurf did that in 88 milliseconds, with no AI call.
+
+![Sample shop page: Monsoon Rain Jacket at ₹1,399, in stock, with a Notify me below ₹1,500 button and a note that the watch alerts on the first check](report/notify/kitesurf-demo-jacket.jpg)
+
+Read the screen from top to bottom:
+
+- **Sample product** tells you this is an example, not a shop.
+- **₹1,399** is the price Kitesurf reads. ₹2,999 is the crossed-out original price.
+- The green note says why the watch alerts immediately.
+- The three boxes repeat the deal: price, alert line, and AI tokens used.
+
+## What else a watch can do
+
+The same checker can wait for other ordinary changes:
+
+- the price falls under a number you choose
+- an item comes back in stock
+- a sale, or a particular phrase, shows up
+- the page changes
+
+It only works when the browser can open the page and the page states a real price. Myntra’s homepage opened. Some other sites refused the visit or came back almost blank.
+
+![Myntra’s homepage, opened by Kitesurf on a phone-sized screen](report/shots/myntra-m.jpg)
+
+## Run it
 
 You need Node.js 20 and Docker.
-
-Start Kitesurf:
 
 ```bash
 docker run --rm -p 127.0.0.1:8787:8787 --add-host=host.docker.internal:host-gateway ghcr.io/cloudflare/kitesurf
 ```
-
-Then, in this folder:
 
 ```bash
 npm install
@@ -64,8 +69,8 @@ export DEMO_HOST=host.docker.internal
 node 02-notify-me.mjs --once
 ```
 
-That checks the demo watches once. To get the alert on your phone, install the ntfy app, subscribe to a private topic, and run the same command with `NTFY_TOPIC` set to that topic.
+That checks the sample watches once. Install the ntfy app, subscribe to a private topic, and set `NTFY_TOPIC` if you want the alert on your phone.
 
 Only point this at sites you trust. A Kitesurf running on your own machine is not a locked-down sandbox.
 
-The measurements behind this page are in [RESULTS.md](RESULTS.md).
+The full measurements, including the Chrome comparison, are in [RESULTS.md](RESULTS.md).

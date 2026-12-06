@@ -3,40 +3,104 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Product — Demo Threads</title>
+<title>Product — Sample shop</title>
 <style>
-  body { font-family: system-ui, sans-serif; margin: 0; padding: 24px; color: #1d2433; max-width: 640px; }
-  .price { font-size: 28px; font-weight: 600; } .mrp { text-decoration: line-through; color: #8a93a6; margin-left: 8px; }
-  .oos { color: #b3261e; font-weight: 600; } .ok { color: #1b7a3d; font-weight: 600; }
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: system-ui, sans-serif; color: #1d2433; background: #eef1f6;
+  }
+  header {
+    background: #1f3b73; color: #fff; padding: 14px 18px;
+    display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+  }
+  header a { color: #fff; }
+  header small { opacity: .8; }
+  main { max-width: 420px; margin: 0 auto; padding: 16px; }
+  .card, .watch {
+    background: #fff; border: 1px solid #e3e7f0; border-radius: 12px; padding: 16px;
+  }
+  .watch { margin-top: 12px; }
+  .art {
+    border-radius: 10px; background: #e7eef8; margin-bottom: 14px; padding: 18px 16px;
+  }
+  .art strong { display: block; font-size: 18px; margin-bottom: 4px; }
+  .art span { color: #3d4a63; line-height: 1.4; }
+  .kicker { margin: 0; color: #5c6578; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; }
+  h1 { margin: 4px 0 10px; font-size: 26px; line-height: 1.2; }
+  .price { font-size: 32px; font-weight: 650; }
+  .mrp { margin-left: 8px; color: #8a93a6; text-decoration: line-through; font-size: 16px; font-weight: 400; }
+  .ok { color: #1b7a3d; font-weight: 650; }
+  .oos { color: #b3261e; font-weight: 650; }
+  button {
+    font: inherit; border: 0; border-radius: 8px; padding: 12px 14px; cursor: pointer;
+  }
+  .bag { background: #e7eef8; color: #1f3b73; margin-top: 12px; }
+  .bag:disabled { opacity: .45; cursor: default; }
+  h2 { margin: 0 0 8px; font-size: 18px; }
+  .watch p { margin: 0 0 10px; line-height: 1.45; }
+  .now { background: #f3f7f2; border-radius: 8px; padding: 10px 12px; }
+  #notify { background: #1f3b73; color: #fff; width: 100%; }
+  #notify-state { min-height: 1.2em; color: #1b7a3d; font-weight: 650; }
+  .facts { margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .facts div { background: #fff; border: 1px solid #e3e7f0; border-radius: 10px; padding: 10px; }
+  .facts b { display: block; font-size: 16px; margin-bottom: 2px; }
+  .facts span { color: #5c6578; font-size: 12px; line-height: 1.3; }
 </style>
 <script src="catalog.js"></script>
 </head>
 <body>
-<p><a href="shop.html">← Demo Threads</a> (fictional store)</p>
-<div id="product"></div>
+<header>
+  <strong>Sample shop</strong>
+  <small><a href="shop.html">All products</a></small>
+</header>
+<main>
+  <article class="card" id="product"></article>
+  <section class="watch" id="watch"></section>
+  <div class="facts" id="facts"></div>
+</main>
 <script>
-// Test knobs for the Notify Me watcher: ?price=1499 overrides the price, ?stock=0 marks it out of stock.
+// ?price= and ?stock= override the sample. The watcher reads the structured data, not the button.
 (function () {
   const qs = new URLSearchParams(location.search);
   const base = CATALOG.find((p) => p.id === (qs.get("id") || "p3")) || CATALOG[0];
   const p = { ...base };
   if (qs.has("price")) p.price = Number(qs.get("price"));
   if (qs.has("stock")) p.stock = Number(qs.get("stock"));
-  document.title = p.name + " — Demo Threads";
+  const target = 1500;
+  const below = p.price <= target;
+  document.title = p.name + " — Sample shop";
+
   document.getElementById("product").innerHTML = `
+    <div class="art">
+      <strong>Sample product</strong>
+      <span>Not a real shop. One jacket, one price, and a Notify me button, so the watch has something to check.</span>
+    </div>
+    <p class="kicker">${p.category}</p>
     <h1>${p.name}</h1>
     <div><span class="price">${rupees(p.price)}</span><span class="mrp">${rupees(p.mrp)}</span></div>
     <p class="${p.stock ? "ok" : "oos"}">${p.stock ? "In stock" : "Out of stock"}</p>
-    <p>
-      <button ${p.stock ? "" : "disabled"}>Add to bag</button>
-      <button type="button" id="notify">Notify me below ₹1,500</button>
-    </p>
+    <button class="bag" ${p.stock ? "" : "disabled"}>Add to bag</button>`;
+
+  document.getElementById("watch").innerHTML = `
+    <h2>Notify me</h2>
+    <p>Tap once, then close this page. A browser in the cloud checks the price and messages you only if it is ₹${target.toLocaleString("en-IN")} or less.</p>
+    <p class="now">${below
+      ? `This jacket is already ${rupees(p.price)}, so a watch set at ${rupees(target)} alerts on the first check.`
+      : `This jacket is ${rupees(p.price)}. You hear about it only if the price falls to ${rupees(target)} or less.`}</p>
+    <button type="button" id="notify">Notify me below ${rupees(target)}</button>
     <p id="notify-state"></p>`;
+
+  document.getElementById("facts").innerHTML = `
+    <div><b>${rupees(p.price)}</b><span>Price on this page</span></div>
+    <div><b>${rupees(target)}</b><span>Alert if it goes under</span></div>
+    <div><b>0</b><span>AI tokens for the check</span></div>`;
+
   document.getElementById("notify").addEventListener("click", () => {
     document.getElementById("notify-state").textContent =
-      "Watch armed. This tab can close. A cloud browser checks the price and only alerts if it drops below ₹1,500.";
+      "Watch saved. You can close this page.";
   });
-  // Structured data, as most real shops publish it. The watcher reads this first.
+
   const ld = document.createElement("script");
   ld.type = "application/ld+json";
   ld.textContent = JSON.stringify({

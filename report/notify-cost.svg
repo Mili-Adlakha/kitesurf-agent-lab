@@ -1,47 +1,45 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="560" viewBox="0 0 960 560" role="img" aria-labelledby="title desc">
-  <title id="title">Notify Me cost on Kitesurf, 6 Dec 2026</title>
-  <desc id="desc">A price watch used 0 model tokens. The Galaxy A37 outline is 2,396 tokens against 8,54,664 tokens of HTML. The first schema.org offer is out of stock; the lowest in-stock offer is ¹48,999.</desc>
-  <rect width="960" height="560" fill="#f6f7fb"/>
-  <text x="32" y="42" fill="#1d2433" font-family="system-ui, sans-serif" font-size="22" font-weight="650">Notify Me spends 0 model tokens</text>
-  <text x="32" y="66" fill="#5c6578" font-family="system-ui, sans-serif" font-size="13">Kitesurf, mobile 412×915, one uncached load, 6 Dec 2026. Tokens estimated as characters ÷ 4.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="520" viewBox="0 0 960 520" role="img" aria-labelledby="title desc">
+  <title id="title">What it costs to learn a price</title>
+  <desc id="desc">Notify Me uses 0 AI tokens. An outline of the Galaxy A37 page is 2,396 tokens. The page HTML is 8,54,664 tokens. The jacket watch at ?1,399 hits a ?1,500 alert.</desc>
+  <rect width="960" height="520" fill="#f4f6fb"/>
+  <text x="36" y="44" fill="#1d2433" font-family="system-ui, sans-serif" font-size="24" font-weight="650">What it costs to learn a price</text>
+  <text x="36" y="70" fill="#5c6578" font-family="system-ui, sans-serif" font-size="14">Galaxy A37 buy page, opened in Kitesurf on a phone-sized screen. One check. Tokens are a rough count: characters divided by 4.</text>
 
-  <rect x="32" y="88" width="288" height="86" rx="8" fill="#ffffff" stroke="#e3e7f0"/>
-  <text x="48" y="124" fill="#1b7a3d" font-family="system-ui, sans-serif" font-size="28" font-weight="650">0</text>
-  <text x="48" y="150" fill="#5c6578" font-family="system-ui, sans-serif" font-size="13">model tokens, demo jacket watch</text>
+  <rect x="36" y="94" width="288" height="92" rx="10" fill="#ffffff" stroke="#e3e7f0"/>
+  <text x="52" y="132" fill="#1b7a3d" font-family="system-ui, sans-serif" font-size="32" font-weight="650">0</text>
+  <text x="52" y="160" fill="#5c6578" font-family="system-ui, sans-serif" font-size="14">AI tokens to read the price</text>
 
-  <rect x="336" y="88" width="288" height="86" rx="8" fill="#ffffff" stroke="#e3e7f0"/>
-  <text x="352" y="124" fill="#1d2433" font-family="system-ui, sans-serif" font-size="28" font-weight="650">¹1,399</text>
-  <text x="352" y="150" fill="#5c6578" font-family="system-ui, sans-serif" font-size="13">jacket price, below a ¹1,500 watch</text>
+  <rect x="336" y="94" width="288" height="92" rx="10" fill="#ffffff" stroke="#e3e7f0"/>
+  <text x="352" y="132" fill="#1d2433" font-family="system-ui, sans-serif" font-size="32" font-weight="650">2,396</text>
+  <text x="352" y="160" fill="#5c6578" font-family="system-ui, sans-serif" font-size="14">tokens in a short page outline</text>
 
-  <rect x="640" y="88" width="288" height="86" rx="8" fill="#ffffff" stroke="#e3e7f0"/>
-  <text x="656" y="124" fill="#1d2433" font-family="system-ui, sans-serif" font-size="28" font-weight="650">357×</text>
-  <text x="656" y="150" fill="#5c6578" font-family="system-ui, sans-serif" font-size="13">A37 HTML versus its outline</text>
+  <rect x="636" y="94" width="288" height="92" rx="10" fill="#ffffff" stroke="#e3e7f0"/>
+  <text x="652" y="132" fill="#1d2433" font-family="system-ui, sans-serif" font-size="32" font-weight="650">8.5 lakh</text>
+  <text x="652" y="160" fill="#5c6578" font-family="system-ui, sans-serif" font-size="14">tokens if the AI reads the HTML</text>
 
-  <text x="32" y="212" fill="#1d2433" font-family="system-ui, sans-serif" font-size="15" font-weight="650">Tokens to learn the Galaxy A37 price on Kitesurf</text>
-  <text x="32" y="232" fill="#5c6578" font-family="system-ui, sans-serif" font-size="12">Scale stops at 4,000 tokens so the outline stays visible. Raw HTML does not fit on it.</text>
+  <text x="36" y="230" fill="#1d2433" font-family="system-ui, sans-serif" font-size="16" font-weight="650">The same check, three ways</text>
+  <text x="560" y="230" fill="#5c6578" font-family="system-ui, sans-serif" font-size="13">Scale ends at 4,000 tokens</text>
 
-  <text x="32" y="268" fill="#1d2433" font-family="system-ui, sans-serif" font-size="13">Notify Me, JSON-LD</text>
-  <rect x="196" y="254" width="6" height="18" rx="2" fill="#1b7a3d"/>
-  <text x="210" y="268" fill="#1b7a3d" font-family="system-ui, sans-serif" font-size="13" font-weight="650">0 tokens</text>
+  <text x="36" y="270" fill="#1d2433" font-family="system-ui, sans-serif" font-size="14">Notify Me</text>
+  <rect x="210" y="256" width="6" height="20" rx="2" fill="#1b7a3d"/>
+  <text x="226" y="272" fill="#1b7a3d" font-family="system-ui, sans-serif" font-size="14" font-weight="650">0</text>
 
-  <text x="32" y="304" fill="#1d2433" font-family="system-ui, sans-serif" font-size="13">Agent outline</text>
-  <rect x="196" y="290" width="288" height="18" rx="2" fill="#1f3b73"/>
-  <text x="492" y="304" fill="#1d2433" font-family="system-ui, sans-serif" font-size="13">2,396</text>
+  <text x="36" y="312" fill="#1d2433" font-family="system-ui, sans-serif" font-size="14">Page outline</text>
+  <rect x="210" y="298" width="288" height="20" rx="2" fill="#1f3b73"/>
+  <text x="508" y="314" fill="#1d2433" font-family="system-ui, sans-serif" font-size="14">2,396</text>
 
-  <text x="32" y="340" fill="#1d2433" font-family="system-ui, sans-serif" font-size="13">Visible text</text>
-  <rect x="196" y="326" width="369" height="18" rx="2" fill="#8aa0c8"/>
-  <text x="573" y="340" fill="#1d2433" font-family="system-ui, sans-serif" font-size="13">3,071</text>
+  <text x="36" y="354" fill="#1d2433" font-family="system-ui, sans-serif" font-size="14">Visible text</text>
+  <rect x="210" y="340" width="369" height="20" rx="2" fill="#8aa0c8"/>
+  <text x="589" y="356" fill="#1d2433" font-family="system-ui, sans-serif" font-size="14">3,071</text>
 
-  <line x1="677" y1="248" x2="677" y2="384" stroke="#c9cfdd" stroke-dasharray="3 3"/>
-  <text x="677" y="244" fill="#5c6578" font-family="system-ui, sans-serif" font-size="11" text-anchor="middle">4,000</text>
+  <line x1="691" y1="246" x2="691" y2="372" stroke="#c5cddd" stroke-dasharray="3 3"/>
+  <text x="691" y="242" fill="#5c6578" font-family="system-ui, sans-serif" font-size="12" text-anchor="middle">4,000</text>
 
-  <text x="32" y="376" fill="#1d2433" font-family="system-ui, sans-serif" font-size="13">Raw HTML</text>
-  <rect x="196" y="362" width="481" height="18" rx="2" fill="#9a6700"/>
-  <text x="686" y="376" fill="#9a6700" font-family="system-ui, sans-serif" font-size="13" font-weight="650">8,54,664</text>
+  <text x="36" y="396" fill="#1d2433" font-family="system-ui, sans-serif" font-size="14">Whole HTML page</text>
+  <rect x="210" y="382" width="481" height="20" rx="2" fill="#9a6700"/>
+  <text x="702" y="398" fill="#9a6700" font-family="system-ui, sans-serif" font-size="14" font-weight="650">8,54,664</text>
 
-  <rect x="32" y="404" width="896" height="128" rx="8" fill="#ffffff" stroke="#e3e7f0"/>
-  <text x="48" y="432" fill="#1d2433" font-family="system-ui, sans-serif" font-size="14" font-weight="650">Galaxy A37 publishes 4 offers. The first one is the wrong watch.</text>
-  <text x="48" y="458" fill="#b3261e" font-family="system-ui, sans-serif" font-size="14">First offer: ¹48,999, out of stock</text>
-  <text x="48" y="482" fill="#1b7a3d" font-family="system-ui, sans-serif" font-size="14">Watch uses the lowest in-stock offer: ¹48,999, available. 3 of 4 offers are in stock.</text>
-  <text x="48" y="510" fill="#5c6578" font-family="system-ui, sans-serif" font-size="12">Same price in Chrome 158. One uncached load: Kitesurf 5.2 s, desktop Chrome 1.8 s. Different Chrome versions. The watch result matches.</text>
+  <rect x="36" y="428" width="888" height="68" rx="10" fill="#ffffff" stroke="#e3e7f0"/>
+  <text x="52" y="456" fill="#1d2433" font-family="system-ui, sans-serif" font-size="15">Sample jacket: price ?1,399, watch set at ?1,500, alert on the first check.</text>
+  <text x="52" y="478" fill="#5c6578" font-family="system-ui, sans-serif" font-size="13">Galaxy A37 lists 4 prices. The first is out of stock. The watch keeps the in-stock price, ?48,999. That read also uses 0 AI tokens.</text>
 </svg>
