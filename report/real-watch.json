@@ -1,0 +1,135 @@
+{
+  "question": "Over a day of half-hourly checks on real pages, does each watch stay correct and quiet unless something changes?",
+  "engine": "Kitesurf/0.0.1",
+  "startedAt": "2026-12-06T16:46:11.767Z",
+  "updatedAt": "2026-12-06T16:46:47.267Z",
+  "finished": false,
+  "plan": {
+    "hours": 24,
+    "everyMin": 30,
+    "rounds": 48
+  },
+  "tokenRule": "estimated tokens = characters / 4, rounded up",
+  "watches": [
+    {
+      "id": "a37-under-45k",
+      "name": "Galaxy A37 8 GB | 128 GB under ₹45,000",
+      "url": "https://www.samsung.com/in/smartphones/galaxy-a37/buy/",
+      "match": {
+        "name": "A37 5G 8 GB | 128 GB"
+      },
+      "condition": {
+        "type": "price-below",
+        "value": 45000
+      },
+      "checks": [
+        {
+          "round": 1,
+          "at": "2026-12-06T16:46:26.377Z",
+          "ok": true,
+          "loadMs": 11388,
+          "httpStatus": 200,
+          "price": 48999,
+          "inStock": true,
+          "hit": false,
+          "alert": false,
+          "aiTokens": 0,
+          "outlineTokens": 2396
+        }
+      ],
+      "totals": {
+        "checks": 1,
+        "failed": 0,
+        "alerts": 0,
+        "aiTokens": 0,
+        "outlineTokens": 2396,
+        "prices": [
+          48999
+        ],
+        "stock": [
+          true
+        ]
+      }
+    },
+    {
+      "id": "s26-under-90k",
+      "name": "Galaxy S26 256 GB under ₹90,000",
+      "url": "https://www.samsung.com/in/smartphones/galaxy-s26/buy/",
+      "match": {
+        "name": "Galaxy S26 256 GB"
+      },
+      "condition": {
+        "type": "price-below",
+        "value": 90000
+      },
+      "checks": [
+        {
+          "round": 1,
+          "at": "2026-12-06T16:46:39.375Z",
+          "ok": true,
+          "loadMs": 9804,
+          "httpStatus": 200,
+          "price": 97999,
+          "inStock": true,
+          "hit": false,
+          "alert": false,
+          "aiTokens": 0,
+          "outlineTokens": 2853
+        }
+      ],
+      "totals": {
+        "checks": 1,
+        "failed": 0,
+        "alerts": 0,
+        "aiTokens": 0,
+        "outlineTokens": 2853,
+        "prices": [
+          97999
+        ],
+        "stock": [
+          true
+        ]
+      }
+    },
+    {
+      "id": "buds4-pro-white",
+      "name": "Galaxy Buds4 Pro White back in stock",
+      "url": "https://www.samsung.com/in/audio-sound/galaxy-buds4-pro/buy/",
+      "match": {
+        "sku": "SM-R640NZWA"
+      },
+      "condition": {
+        "type": "in-stock"
+      },
+      "checks": [
+        {
+          "round": 1,
+          "at": "2026-12-06T16:46:47.267Z",
+          "ok": true,
+          "loadMs": 4677,
+          "httpStatus": 200,
+          "price": 22999,
+          "inStock": false,
+          "hit": false,
+          "alert": false,
+          "aiTokens": 0,
+          "outlineTokens": 2634
+        }
+      ],
+      "totals": {
+        "checks": 1,
+        "failed": 0,
+        "alerts": 0,
+        "aiTokens": 0,
+        "outlineTokens": 2634,
+        "prices": [
+          22999
+        ],
+        "stock": [
+          false
+        ]
+      }
+    }
+  ],
+  "alertsReceived": []
+}
