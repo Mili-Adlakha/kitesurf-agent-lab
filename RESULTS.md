@@ -85,9 +85,17 @@ Real token use was 1.3 to 1.6 times the characters ÷ 4 estimate of the outline 
 
 Reading the label: 0 AI tokens per check. Asking Gemini to read the Galaxy A37 page: 3,688 tokens per check (measured). Checked every 30 minutes for 30 days (1,440 checks), that is about 5.31 million tokens for one watch. The month is calculated from one measured check, not from a month-long run.
 
-## 6. A day of real watches (`09-real-watch.mjs`)
+## 6. Half-hourly real watches (`09-real-watch.mjs`), stopped early
 
-Raw data: [`report/real-watch.json`](report/real-watch.json), updated after every round. Three watches on Samsung India, every 30 minutes: Galaxy A37 8/128 under ₹45,000, Galaxy S26 256 GB under ₹90,000, Galaxy Buds4 Pro White back in stock. The chart in the README is drawn from whatever rounds have completed.
+Raw data: [`report/real-watch.json`](report/real-watch.json). This was planned as 48 rounds over 24 hours, every 30 minutes, with three watches on Samsung India. It was stopped after round 1, so it holds one check per watch:
+
+| Watch | Read | Alert |
+|---|---|---|
+| Galaxy A37 8/128 under ₹45,000 | ₹48,999, in stock | No |
+| Galaxy S26 256 GB under ₹90,000 | ₹97,999, in stock | No |
+| Galaxy Buds4 Pro White back in stock | ₹22,999, out of stock | No |
+
+This is not evidence of behaviour over a day. Run `npm run day -- --hours=24` for that.
 
 ## 7. Kitesurf against headless Chrome, one page (`06-notify-cost.mjs`)
 

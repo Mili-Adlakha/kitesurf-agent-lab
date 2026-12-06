@@ -551,7 +551,8 @@ const out = {
   "docs/how-it-works.svg": how(),
   "docs/js-pages.svg": jsPages(),
   "docs/ai-fallback.svg": aiChart(),
-  ...(dayData ? { "docs/day-watch.svg": dayWatch() } : {}),
+  // Only worth a chart once the run has covered more than one round.
+  ...(dayData && Math.max(...dayData.watches.map((w) => w.checks.length)) > 1 ? { "docs/day-watch.svg": dayWatch() } : {}),
 };
 for (const [f, s] of Object.entries(out)) {
   await writeFile(f, s);

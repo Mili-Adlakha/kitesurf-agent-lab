@@ -1,8 +1,8 @@
 {
   "question": "Over a day of half-hourly checks on real pages, does each watch stay correct and quiet unless something changes?",
   "engine": "Kitesurf/0.0.1",
-  "startedAt": "2026-12-06T16:46:11.767Z",
-  "updatedAt": "2026-12-06T16:46:47.267Z",
+  "startedAt": "2026-12-06T16:58:59.732Z",
+  "updatedAt": "2026-12-06T16:59:28.638Z",
   "finished": false,
   "plan": {
     "hours": 24,
@@ -25,9 +25,9 @@
       "checks": [
         {
           "round": 1,
-          "at": "2026-12-06T16:46:26.377Z",
+          "at": "2026-12-06T16:59:07.479Z",
           "ok": true,
-          "loadMs": 11388,
+          "loadMs": 4489,
           "httpStatus": 200,
           "price": 48999,
           "inStock": true,
@@ -65,9 +65,9 @@
       "checks": [
         {
           "round": 1,
-          "at": "2026-12-06T16:46:39.375Z",
+          "at": "2026-12-06T16:59:20.812Z",
           "ok": true,
-          "loadMs": 9804,
+          "loadMs": 10131,
           "httpStatus": 200,
           "price": 97999,
           "inStock": true,
@@ -104,9 +104,9 @@
       "checks": [
         {
           "round": 1,
-          "at": "2026-12-06T16:46:47.267Z",
+          "at": "2026-12-06T16:59:28.638Z",
           "ok": true,
-          "loadMs": 4677,
+          "loadMs": 4609,
           "httpStatus": 200,
           "price": 22999,
           "inStock": false,

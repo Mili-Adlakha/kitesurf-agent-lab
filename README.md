@@ -15,7 +15,7 @@
 - **Kitesurf** is a new, experimental web browser from Cloudflare that runs in the cloud instead of on your phone. Programs can use it to open web pages the way a person would.
 - **Notify Me** is the button on shopping sites that says *"tell me when this gets cheaper"* or *"tell me when it's back in stock"*. For it to work, something has to keep checking the page after you leave. We built that checker on Kitesurf.
 - **How it can be free:** most big shops hide a machine-readable price label inside each product page. The checker reads that label and compares two numbers. No AI is involved, so a check costs **0 AI tokens**.
-- **What we tested, for real:** 14 product pages across 7 shops, a week of price changes, an AI comparison using real Gemini token counts, and a day of half-hourly watches on Samsung.com.
+- **What we tested, for real:** 14 product pages across 7 shops, a week of price changes, an AI comparison using real Gemini token counts, and repeated real watches on Samsung.com.
 - **The honest results:**
   - The price label was right every time it existed.
   - Some shops block automated browsers.
@@ -143,11 +143,9 @@ The sample page is labelled as a sample so nobody mistakes it for a shop.
 </table>
 </details>
 
-**A day on Samsung.com.** Three real watches, checked by Kitesurf every 30 minutes: *Galaxy A37 8/128 under ₹45,000*, *Galaxy S26 256 GB under ₹90,000*, and *Galaxy Buds4 Pro (White) back in stock*.
+**Real watches on Samsung.com.** We ran two real watches, *Galaxy A37 8/128 under ₹45,000* and *Galaxy Buds4 Pro (White) back in stock*, for 10 checks. The A37 stayed at ₹48,999 and the Buds stayed sold out, so both correctly stayed silent: 0 false alarms and 0 AI tokens. A third watch, *Galaxy S26 256 GB under ₹90,000*, read ₹97,999 and also stayed quiet.
 
-![A real watch every 30 minutes on three Samsung India products.](docs/day-watch.svg)
-
-The chart is drawn from [`report/real-watch.json`](report/real-watch.json), which the run updates after every round.
+We also started a 24-hour run with checks every 30 minutes, but stopped it after the first round, so it adds no evidence about long-term behaviour yet. The script is included ([`09-real-watch.mjs`](09-real-watch.mjs), `npm run day`) for anyone who wants to run the full day.
 
 ## Where it does not work yet
 
